@@ -1,0 +1,608 @@
+{
+  "_about": "HDL file layout per business object: which components (METADATA lines) are written, in order, and where each field comes from. Field sources: 'attr:<catalog path>' (mapped and transformed value), 'const:<value>', 'ssid:<Component>' (that component's SourceSystemId in the same record), 'fn:<name>:<catalog path>'. A trailing '!' marks a field the component cannot be written without. Component 'ssid' is a template over catalog paths, '{path|default}' gives a default; keys never use row numbers, so a reload produces the same keys. 'when' names a catalog path: the component is written only when it has a value. Verify names against the pod's business-object definitions before production (D-017). 'hist:start', 'hist:end' and 'hist:action:<first>:<change>' give a date-effective row's start, end (the day before the next change) and action code; a component marked 'dated' is written once per history row, the others only for the first row. Objects that share a file (Worker, PersonAddress, PersonPhone) are written into one .dat.",
+  "Location": {
+    "file": "Location.dat",
+    "components": [
+      {
+        "name": "Location",
+        "ssid": "{Location.LocationCode}",
+        "fields": {
+          "SetCode": "attr:Location.SetCode!",
+          "LocationCode": "attr:Location.LocationCode!",
+          "LocationName": "attr:Location.LocationName!",
+          "EffectiveStartDate": "attr:Location.EffectiveStartDate!",
+          "ActiveStatus": "attr:Location.ActiveStatus",
+          "AddressLine1": "attr:Location.AddressLine1!",
+          "TownOrCity": "attr:Location.TownOrCity!",
+          "Region1": "attr:Location.Region1",
+          "Region2": "attr:Location.Region2",
+          "Country": "attr:Location.Country!",
+          "PostalCode": "attr:Location.PostalCode"
+        }
+      }
+    ]
+  },
+  "Grade": {
+    "file": "Grade.dat",
+    "components": [
+      {
+        "name": "Grade",
+        "ssid": "{Grade.GradeCode}",
+        "fields": {
+          "SetCode": "attr:Grade.SetCode!",
+          "GradeCode": "attr:Grade.GradeCode!",
+          "GradeName": "attr:Grade.GradeName!",
+          "EffectiveStartDate": "attr:Grade.EffectiveStartDate!",
+          "ActiveStatus": "attr:Grade.ActiveStatus"
+        }
+      }
+    ]
+  },
+  "Job": {
+    "file": "Job.dat",
+    "components": [
+      {
+        "name": "Job",
+        "ssid": "{Job.JobCode}",
+        "fields": {
+          "SetCode": "attr:Job.SetCode!",
+          "JobCode": "attr:Job.JobCode!",
+          "Name": "attr:Job.Name!",
+          "EffectiveStartDate": "attr:Job.EffectiveStartDate!",
+          "ActiveStatus": "attr:Job.ActiveStatus",
+          "JobFamilyName": "attr:Job.JobFamilyName"
+        }
+      },
+      {
+        "name": "JobGrade",
+        "ssid": "{Job.JobCode}_VG_{ValidGrade.GradeCode}",
+        "when": "ValidGrade.GradeCode",
+        "fields": {
+          "JobId(SourceSystemId)": "ssid:Job!",
+          "GradeCode": "attr:ValidGrade.GradeCode!",
+          "GradeSetCode": "attr:ValidGrade.GradeSetCode",
+          "EffectiveStartDate": "attr:Job.EffectiveStartDate!"
+        }
+      }
+    ]
+  },
+  "Department": {
+    "file": "Organization.dat",
+    "not_written": [
+      "Organization.ParentDepartment"
+    ],
+    "components": [
+      {
+        "name": "Organization",
+        "ssid": "{Organization.SourceSystemId}",
+        "fields": {
+          "Name": "attr:Organization.Name!",
+          "EffectiveStartDate": "attr:Organization.EffectiveStartDate!",
+          "LocationCode": "attr:Organization.LocationCode"
+        }
+      },
+      {
+        "name": "OrgUnitClassification",
+        "ssid": "{Organization.SourceSystemId}_CLASS",
+        "fields": {
+          "OrganizationId(SourceSystemId)": "ssid:Organization!",
+          "ClassificationCode": "attr:Organization.ClassificationCode!",
+          "SetCode": "attr:Organization.SetCode",
+          "EffectiveStartDate": "attr:Organization.EffectiveStartDate!"
+        }
+      }
+    ]
+  },
+  "Worker": {
+    "file": "Worker.dat",
+    "components": [
+      {
+        "name": "Worker",
+        "ssid": "{Worker.PersonNumber}",
+        "fields": {
+          "PersonNumber": "attr:Worker.PersonNumber!",
+          "EffectiveStartDate": "attr:Worker.StartDate!",
+          "StartDate": "attr:Worker.StartDate!",
+          "DateOfBirth": "attr:Worker.DateOfBirth",
+          "ActionCode": "const:HIRE"
+        }
+      },
+      {
+        "name": "PersonName",
+        "ssid": "{Worker.PersonNumber}_NAME",
+        "fields": {
+          "PersonId(SourceSystemId)": "ssid:Worker!",
+          "EffectiveStartDate": "attr:Worker.StartDate!",
+          "LegislationCode": "attr:PersonName.LegislationCode!",
+          "NameType": "const:GLOBAL",
+          "FirstName": "attr:PersonName.FirstName",
+          "MiddleNames": "attr:PersonName.MiddleNames",
+          "LastName": "attr:PersonName.LastName!"
+        }
+      },
+      {
+        "name": "PersonLegislativeData",
+        "ssid": "{Worker.PersonNumber}_LEG",
+        "fields": {
+          "PersonId(SourceSystemId)": "ssid:Worker!",
+          "EffectiveStartDate": "attr:Worker.StartDate!",
+          "LegislationCode": "attr:PersonName.LegislationCode!",
+          "Sex": "attr:PersonLegislativeData.Sex",
+          "MaritalStatus": "attr:PersonLegislativeData.MaritalStatus"
+        }
+      },
+      {
+        "name": "PersonEmail",
+        "ssid": "{Worker.PersonNumber}_EMAIL",
+        "when": "PersonEmail.EmailAddress",
+        "fields": {
+          "PersonId(SourceSystemId)": "ssid:Worker!",
+          "DateFrom": "attr:Worker.StartDate!",
+          "EmailType": "const:W1",
+          "EmailAddress": "attr:PersonEmail.EmailAddress!",
+          "PrimaryFlag": "const:Y"
+        }
+      },
+      {
+        "name": "PersonNationalIdentifier",
+        "ssid": "{Worker.PersonNumber}_NID",
+        "when": "PersonNationalIdentifier.NationalIdentifierNumber",
+        "fields": {
+          "PersonId(SourceSystemId)": "ssid:Worker!",
+          "LegislationCode": "attr:PersonName.LegislationCode!",
+          "NationalIdentifierType": "fn:national_id_type:PersonName.LegislationCode!",
+          "NationalIdentifierNumber": "attr:PersonNationalIdentifier.NationalIdentifierNumber!",
+          "PrimaryFlag": "const:Y"
+        }
+      },
+      {
+        "name": "WorkRelationship",
+        "ssid": "{Worker.PersonNumber}_WR",
+        "fields": {
+          "PersonId(SourceSystemId)": "ssid:Worker!",
+          "LegalEmployerName": "attr:WorkRelationship.LegalEmployerName!",
+          "DateStart": "attr:Worker.StartDate!",
+          "WorkerType": "attr:WorkRelationship.WorkerType!",
+          "PrimaryFlag": "const:Y",
+          "ActionCode": "const:HIRE",
+          "ActualTerminationDate": "attr:WorkRelationship.ActualTerminationDate",
+          "TerminateWorkRelationshipFlag": "fn:flag_if:WorkRelationship.ActualTerminationDate"
+        }
+      },
+      {
+        "name": "WorkTerms",
+        "ssid": "{Worker.PersonNumber}_WT",
+        "fields": {
+          "PeriodOfServiceId(SourceSystemId)": "ssid:WorkRelationship!",
+          "ActionCode": "hist:action:HIRE:ASG_CHANGE",
+          "EffectiveStartDate": "hist:start!",
+          "EffectiveEndDate": "hist:end",
+          "EffectiveSequence": "const:1",
+          "EffectiveLatestChange": "const:Y",
+          "AssignmentNumber": "fn:work_terms_number:Assignment.AssignmentNumber!",
+          "LegalEmployerName": "attr:WorkRelationship.LegalEmployerName!",
+          "DateStart": "attr:Worker.StartDate!",
+          "WorkerType": "attr:WorkRelationship.WorkerType!",
+          "AssignmentType": "const:ET",
+          "BusinessUnitShortCode": "attr:Assignment.BusinessUnitShortCode!",
+          "AssignmentStatusTypeCode": "const:ACTIVE_PROCESS",
+          "PrimaryWorkTermsFlag": "const:Y"
+        },
+        "dated": true
+      },
+      {
+        "name": "Assignment",
+        "ssid": "{Worker.PersonNumber}_ASG",
+        "fields": {
+          "WorkTermsAssignmentId(SourceSystemId)": "ssid:WorkTerms!",
+          "ActionCode": "hist:action:HIRE:ASG_CHANGE",
+          "EffectiveStartDate": "hist:start!",
+          "EffectiveEndDate": "hist:end",
+          "EffectiveSequence": "const:1",
+          "EffectiveLatestChange": "const:Y",
+          "AssignmentNumber": "attr:Assignment.AssignmentNumber!",
+          "AssignmentType": "const:E",
+          "LegalEmployerName": "attr:WorkRelationship.LegalEmployerName!",
+          "DateStart": "attr:Worker.StartDate!",
+          "WorkerType": "attr:WorkRelationship.WorkerType!",
+          "BusinessUnitShortCode": "attr:Assignment.BusinessUnitShortCode!",
+          "JobCode": "attr:Assignment.JobCode",
+          "DepartmentName": "fn:department_name:Assignment.DepartmentName",
+          "LocationCode": "attr:Assignment.LocationCode",
+          "GradeCode": "attr:Assignment.GradeCode",
+          "PersonTypeCode": "const:Employee",
+          "AssignmentStatusTypeCode": "const:ACTIVE_PROCESS",
+          "PrimaryAssignmentFlag": "const:Y",
+          "PrimaryFlag": "const:Y",
+          "ReasonCode": "attr:Assignment.ReasonCode",
+          "PositionCode": "attr:Assignment.PositionCode",
+          "AssignmentCategory": "attr:Assignment.AssignmentCategory",
+          "FullPartTime": "attr:Assignment.FullPartTime",
+          "NormalHours": "attr:Assignment.NormalHours",
+          "Frequency": "attr:Assignment.Frequency"
+        },
+        "dated": true
+      },
+      {
+        "name": "AssignmentSupervisor",
+        "ssid": "{Worker.PersonNumber}_SUP",
+        "when": "AssignmentSupervisor.ManagerPersonNumber",
+        "fields": {
+          "AssignmentId(SourceSystemId)": "ssid:Assignment!",
+          "EffectiveStartDate": "hist:start!",
+          "EffectiveEndDate": "hist:end",
+          "ManagerType": "const:LINE_MANAGER",
+          "ManagerAssignmentNumber": "fn:assignment_number:AssignmentSupervisor.ManagerPersonNumber!",
+          "PrimaryFlag": "const:Y"
+        },
+        "dated": true
+      }
+    ]
+  },
+  "Salary": {
+    "file": "Salary.dat",
+    "not_written": [
+      "Salary.CurrencyCode",
+      "Salary.ActionReasonCode"
+    ],
+    "components": [
+      {
+        "name": "Salary",
+        "ssid": "{Salary.AssignmentNumber}_SAL_{Salary.DateFrom}",
+        "fields": {
+          "AssignmentNumber": "fn:assignment_number:Salary.AssignmentNumber!",
+          "SalaryBasisName": "attr:Salary.SalaryBasisName!",
+          "DateFrom": "attr:Salary.DateFrom!",
+          "SalaryAmount": "attr:Salary.SalaryAmount!"
+        }
+      }
+    ]
+  },
+  "PersonalPaymentMethod": {
+    "file": "PersonalPaymentMethod.dat",
+    "not_written": [
+      "ExternalBankAccount.Iban",
+      "ExternalBankAccount.AccountHolderName"
+    ],
+    "components": [
+      {
+        "name": "PersonalPaymentMethod",
+        "ssid": "{PersonalPaymentMethod.AssignmentNumber}_PPM_{PersonalPaymentMethod.Priority|1}",
+        "fields": {
+          "AssignmentNumber": "fn:assignment_number:PersonalPaymentMethod.AssignmentNumber!",
+          "PersonalPaymentMethodCode": "fn:ppm_code:PersonalPaymentMethod.Priority",
+          "EffectiveStartDate": "const:1951/01/01",
+          "OrganizationPaymentMethodCode": "attr:PersonalPaymentMethod.OrganizationPaymentMethodCode!",
+          "PaymentAmountType": "const:P",
+          "Percentage": "attr:PersonalPaymentMethod.Percentage!",
+          "ProcessingOrder": "attr:PersonalPaymentMethod.Priority",
+          "BankName": "attr:PersonalPaymentMethod.BankName",
+          "BankBranchName": "attr:PersonalPaymentMethod.BankBranchName",
+          "BankBranchNumber": "attr:PersonalPaymentMethod.BankBranchNumber",
+          "BankCountryCode": "attr:PersonalPaymentMethod.BankCountryCode",
+          "BankAccountNumber": "attr:ExternalBankAccount.AccountNumber"
+        }
+      }
+    ]
+  },
+  "JobFamily": {
+    "file": "JobFamily.dat",
+    "components": [
+      {
+        "name": "JobFamily",
+        "ssid": "{JobFamily.JobFamilyCode}",
+        "fields": {
+          "JobFamilyCode": "attr:JobFamily.JobFamilyCode!",
+          "JobFamilyName": "attr:JobFamily.JobFamilyName!",
+          "EffectiveStartDate": "attr:JobFamily.EffectiveStartDate!",
+          "ActiveStatus": "attr:JobFamily.ActiveStatus"
+        }
+      }
+    ]
+  },
+  "Position": {
+    "file": "Position.dat",
+    "components": [
+      {
+        "name": "Position",
+        "ssid": "{Position.PositionCode}",
+        "fields": {
+          "BusinessUnitName": "attr:Position.BusinessUnitName!",
+          "PositionCode": "attr:Position.PositionCode!",
+          "Name": "attr:Position.Name!",
+          "EffectiveStartDate": "attr:Position.EffectiveStartDate!",
+          "ActiveStatus": "attr:Position.ActiveStatus",
+          "JobCode": "attr:Position.JobCode!",
+          "JobSetCode": "attr:Position.JobSetCode",
+          "DepartmentName": "fn:department_name_or_value:Position.DepartmentName!",
+          "LocationCode": "attr:Position.LocationCode",
+          "LocationSetCode": "attr:Position.LocationSetCode",
+          "RegularTemporary": "attr:Position.RegularTemporary",
+          "FullPartTime": "attr:Position.FullPartTime",
+          "HiringStatus": "attr:Position.HiringStatus",
+          "PositionType": "attr:Position.PositionType",
+          "FTE": "attr:Position.FTE",
+          "HeadCount": "attr:Position.HeadCount",
+          "EntryGradeCode": "attr:Position.EntryGradeCode",
+          "EntryGradeSetCode": "attr:Position.EntryGradeSetCode",
+          "ProbationPeriod": "attr:Position.ProbationPeriod",
+          "ProbationPeriodUnitCd": "attr:Position.ProbationPeriodUnitCd",
+          "StandardWorkingHours": "attr:Position.StandardWorkingHours",
+          "StandardWorkingFrequency": "attr:Position.StandardWorkingFrequency"
+        }
+      },
+      {
+        "name": "PositionGrade",
+        "ssid": "{Position.PositionCode}_PG_{Position.EntryGradeCode}",
+        "when": "Position.EntryGradeCode",
+        "fields": {
+          "PositionId(SourceSystemId)": "ssid:Position!",
+          "BusinessUnitName": "attr:Position.BusinessUnitName!",
+          "EffectiveStartDate": "attr:Position.EffectiveStartDate!",
+          "GradeCode": "attr:Position.EntryGradeCode!",
+          "GradeSetCode": "attr:Position.EntryGradeSetCode"
+        }
+      }
+    ]
+  },
+  "PersonAddress": {
+    "file": "Worker.dat",
+    "components": [
+      {
+        "name": "PersonAddress",
+        "dated": true,
+        "ssid": "{PersonAddress.PersonNumber}_ADDR_{PersonAddress.AddressType|HOME}",
+        "fields": {
+          "PersonId(SourceSystemId)": "attr:PersonAddress.PersonNumber!",
+          "EffectiveStartDate": "hist:start!",
+          "EffectiveEndDate": "hist:end",
+          "AddressType": "attr:PersonAddress.AddressType!",
+          "AddressLine1": "attr:PersonAddress.AddressLine1!",
+          "AddressLine2": "attr:PersonAddress.AddressLine2",
+          "TownOrCity": "attr:PersonAddress.TownOrCity",
+          "Region1": "attr:PersonAddress.Region1",
+          "Region2": "attr:PersonAddress.Region2",
+          "PostalCode": "attr:PersonAddress.PostalCode",
+          "Country": "attr:PersonAddress.Country!",
+          "PrimaryFlag": "fn:primary_if=HOME:PersonAddress.AddressType"
+        }
+      }
+    ]
+  },
+  "PersonPhone": {
+    "file": "Worker.dat",
+    "components": [
+      {
+        "name": "PersonPhone",
+        "ssid": "{PersonPhone.PersonNumber}_PH_{PersonPhone.PhoneType|W1}",
+        "fields": {
+          "PersonId(SourceSystemId)": "attr:PersonPhone.PersonNumber!",
+          "DateFrom": "attr:PersonPhone.DateFrom!",
+          "PhoneType": "attr:PersonPhone.PhoneType!",
+          "CountryCodeNumber": "attr:PersonPhone.CountryCodeNumber",
+          "AreaCode": "attr:PersonPhone.AreaCode",
+          "PhoneNumber": "attr:PersonPhone.PhoneNumber!",
+          "PrimaryFlag": "fn:primary_if=W1:PersonPhone.PhoneType"
+        }
+      }
+    ]
+  },
+  "PersonNationalIdentifier": {
+    "file": "Worker.dat",
+    "components": [
+      {
+        "name": "PersonNationalIdentifier",
+        "ssid": "{PersonNationalIdentifier.PersonNumber}_NID_{PersonNationalIdentifier.NationalIdentifierType}",
+        "fields": {
+          "PersonId(SourceSystemId)": "attr:PersonNationalIdentifier.PersonNumber!",
+          "LegislationCode": "attr:PersonNationalIdentifier.LegislationCode!",
+          "NationalIdentifierType": "attr:PersonNationalIdentifier.NationalIdentifierType!",
+          "NationalIdentifierNumber": "attr:PersonNationalIdentifier.NationalIdentifierNumber!",
+          "IssueDate": "attr:PersonNationalIdentifier.IssueDate",
+          "ExpirationDate": "attr:PersonNationalIdentifier.ExpirationDate",
+          "PlaceOfIssue": "attr:PersonNationalIdentifier.PlaceOfIssue",
+          "PrimaryFlag": "attr:PersonNationalIdentifier.PrimaryFlag"
+        }
+      }
+    ]
+  },
+  "Contact": {
+    "file": "Contact.dat",
+    "components": [
+      {
+        "name": "Contact",
+        "ssid": "{Contact.WorkerPersonNumber}_CON_{Contact.ContactId|1}",
+        "fields": {
+          "EffectiveStartDate": "attr:Contact.EffectiveStartDate!",
+          "StartDate": "attr:Contact.EffectiveStartDate!",
+          "DateOfBirth": "attr:Contact.DateOfBirth"
+        }
+      },
+      {
+        "name": "ContactName",
+        "ssid": "{Contact.WorkerPersonNumber}_CON_{Contact.ContactId|1}_NAME",
+        "fields": {
+          "PersonId(SourceSystemId)": "ssid:Contact!",
+          "EffectiveStartDate": "attr:Contact.EffectiveStartDate!",
+          "LegislationCode": "attr:Contact.LegislationCode!",
+          "NameType": "const:GLOBAL",
+          "FirstName": "attr:Contact.FirstName",
+          "LastName": "attr:Contact.LastName!"
+        }
+      },
+      {
+        "name": "ContactLegislativeData",
+        "ssid": "{Contact.WorkerPersonNumber}_CON_{Contact.ContactId|1}_LEG",
+        "when": "Contact.Sex",
+        "fields": {
+          "PersonId(SourceSystemId)": "ssid:Contact!",
+          "EffectiveStartDate": "attr:Contact.EffectiveStartDate!",
+          "LegislationCode": "attr:Contact.LegislationCode!",
+          "Sex": "attr:Contact.Sex!"
+        }
+      },
+      {
+        "name": "ContactRelationship",
+        "ssid": "{Contact.WorkerPersonNumber}_CON_{Contact.ContactId|1}_REL",
+        "fields": {
+          "ContactPersonId(SourceSystemId)": "ssid:Contact!",
+          "RelatedPersonNumber": "attr:Contact.WorkerPersonNumber!",
+          "EffectiveStartDate": "attr:Contact.EffectiveStartDate!",
+          "ContactType": "attr:Contact.ContactType!",
+          "EmergencyContactFlag": "attr:Contact.EmergencyContactFlag"
+        }
+      },
+      {
+        "name": "ContactPhone",
+        "ssid": "{Contact.WorkerPersonNumber}_CON_{Contact.ContactId|1}_PH",
+        "when": "Contact.PhoneNumber",
+        "fields": {
+          "PersonId(SourceSystemId)": "ssid:Contact!",
+          "DateFrom": "attr:Contact.EffectiveStartDate!",
+          "PhoneType": "const:H1",
+          "PhoneNumber": "attr:Contact.PhoneNumber!",
+          "PrimaryFlag": "const:Y"
+        }
+      }
+    ]
+  },
+  "Bank": {
+    "file": "Bank.dat",
+    "note": "Banks are found by their user key (BankName with CountryCode), so no source key is written.",
+    "components": [
+      {
+        "name": "Bank",
+        "ssid": "{Bank.BankName}_{Bank.CountryCode}",
+        "optional_ssid": "Bank.SourceSystemId",
+        "fields": {
+          "BankName": "attr:Bank.BankName!",
+          "CountryCode": "attr:Bank.CountryCode!",
+          "BankNumber": "attr:Bank.BankNumber"
+        }
+      }
+    ]
+  },
+  "BankBranch": {
+    "file": "BankBranch.dat",
+    "note": "Branches are found by bank, country and branch name, so no source key is written.",
+    "components": [
+      {
+        "name": "BankBranch",
+        "ssid": "{BankBranch.BankName}_{BankBranch.BankBranchName}",
+        "optional_ssid": "BankBranch.SourceSystemId",
+        "fields": {
+          "BankName": "attr:BankBranch.BankName!",
+          "CountryCode": "attr:BankBranch.CountryCode!",
+          "BankBranchName": "attr:BankBranch.BankBranchName!",
+          "BankNumber": "attr:BankBranch.BankNumber",
+          "BankBranchNumber": "attr:BankBranch.BankBranchNumber",
+          "EftSwiftCode": "attr:BankBranch.EftSwiftCode",
+          "BankBranchType": "attr:BankBranch.BankBranchType"
+        }
+      }
+    ]
+  },
+  "ExternalBankAccount": {
+    "file": "ExternalBankAccount.dat",
+    "components": [
+      {
+        "name": "ExternalBankAccount",
+        "ssid": "{ExternalBankAccount.PersonNumber}_BANK_{ExternalBankAccount.Sequence|1}",
+        "fields": {
+          "BankName": "attr:ExternalBankAccount.BankName!",
+          "BankBranchName": "attr:ExternalBankAccount.BankBranchName",
+          "BankBranchNumber": "attr:ExternalBankAccount.BankBranchNumber",
+          "CountryCode": "attr:ExternalBankAccount.CountryCode!",
+          "AccountNumber": "attr:ExternalBankAccount.AccountNumber!",
+          "IBAN": "attr:ExternalBankAccount.Iban",
+          "AccountType": "attr:ExternalBankAccount.AccountType",
+          "CurrencyCode": "attr:ExternalBankAccount.CurrencyCode",
+          "AccountName": "attr:ExternalBankAccount.AccountName"
+        }
+      },
+      {
+        "name": "ExternalBankAccountOwner",
+        "ssid": "{ExternalBankAccount.PersonNumber}_BANK_{ExternalBankAccount.Sequence|1}_OWN",
+        "fields": {
+          "ExternalBankAccountId(SourceSystemId)": "ssid:ExternalBankAccount!",
+          "PersonNumber": "attr:ExternalBankAccount.PersonNumber!",
+          "PrimaryFlag": "const:Y"
+        }
+      }
+    ]
+  },
+  "ElementEntry": {
+    "file": "ElementEntry.dat",
+    "components": [
+      {
+        "name": "ElementEntry",
+        "ssid": "{ElementEntry.AssignmentNumber}_EE_{ElementEntry.ElementName}_{ElementEntry.EffectiveStartDate}",
+        "fields": {
+          "AssignmentNumber": "fn:assignment_number:ElementEntry.AssignmentNumber!",
+          "ElementName": "attr:ElementEntry.ElementName!",
+          "LegislativeDataGroupName": "attr:ElementEntry.LegislativeDataGroupName!",
+          "EffectiveStartDate": "attr:ElementEntry.EffectiveStartDate!",
+          "EffectiveEndDate": "attr:ElementEntry.EffectiveEndDate",
+          "EntryType": "attr:ElementEntry.EntryType!",
+          "CreatorType": "const:H"
+        }
+      },
+      {
+        "name": "ElementEntryValue",
+        "ssid": "{ElementEntry.AssignmentNumber}_EE_{ElementEntry.ElementName}_{ElementEntry.EffectiveStartDate}_V",
+        "fields": {
+          "ElementEntryId(SourceSystemId)": "ssid:ElementEntry!",
+          "AssignmentNumber": "fn:assignment_number:ElementEntry.AssignmentNumber!",
+          "ElementName": "attr:ElementEntry.ElementName!",
+          "LegislativeDataGroupName": "attr:ElementEntry.LegislativeDataGroupName!",
+          "EffectiveStartDate": "attr:ElementEntry.EffectiveStartDate!",
+          "EffectiveEndDate": "attr:ElementEntry.EffectiveEndDate",
+          "InputValueName": "attr:ElementEntry.InputValueName!",
+          "ScreenEntryValue": "attr:ElementEntry.ScreenEntryValue!"
+        }
+      }
+    ]
+  },
+  "PersonAbsenceEntry": {
+    "file": "PersonAbsenceEntry.dat",
+    "components": [
+      {
+        "name": "PersonAbsenceEntry",
+        "ssid": "{PersonAbsenceEntry.PersonNumber}_ABS_{PersonAbsenceEntry.AbsenceType}_{PersonAbsenceEntry.StartDate}",
+        "fields": {
+          "PersonNumber": "attr:PersonAbsenceEntry.PersonNumber!",
+          "Employer": "attr:PersonAbsenceEntry.Employer!",
+          "AbsenceType": "attr:PersonAbsenceEntry.AbsenceType!",
+          "AbsenceReason": "attr:PersonAbsenceEntry.AbsenceReason",
+          "StartDate": "attr:PersonAbsenceEntry.StartDate!",
+          "EndDate": "attr:PersonAbsenceEntry.EndDate!",
+          "StartDateDuration": "attr:PersonAbsenceEntry.StartDateDuration",
+          "StartTime": "attr:PersonAbsenceEntry.StartTime",
+          "EndTime": "attr:PersonAbsenceEntry.EndTime",
+          "EndDateDuration": "attr:PersonAbsenceEntry.EndDateDuration",
+          "AbsenceStatus": "attr:PersonAbsenceEntry.AbsenceStatus!",
+          "ApprovalStatus": "attr:PersonAbsenceEntry.ApprovalStatus!",
+          "Comments": "attr:PersonAbsenceEntry.Comments"
+        }
+      }
+    ]
+  },
+  "PersonAccrualDetail": {
+    "file": "PersonAccrualDetail.dat",
+    "components": [
+      {
+        "name": "PersonAccrualDetail",
+        "ssid": "{PersonAccrualDetail.PersonNumber}_ACC_{PersonAccrualDetail.PlanName}_{PersonAccrualDetail.ProcDate}_{PersonAccrualDetail.AccrualType}",
+        "fields": {
+          "PersonNumber": "attr:PersonAccrualDetail.PersonNumber!",
+          "WorkTermsNumber": "attr:PersonAccrualDetail.WorkTermsNumber",
+          "AccrualType": "attr:PersonAccrualDetail.AccrualType!",
+          "PlanName": "attr:PersonAccrualDetail.PlanName!",
+          "ProcdDate": "attr:PersonAccrualDetail.ProcDate!",
+          "AdjustmentReason": "attr:PersonAccrualDetail.AdjustmentReason",
+          "Value": "attr:PersonAccrualDetail.Value!"
+        }
+      }
+    ]
+  }
+}

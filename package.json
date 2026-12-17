@@ -1,0 +1,35 @@
+{
+  "name": "datawiz",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18.14"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "bootstrap": "node scripts/bootstrap.js",
+    "db:init": "node db/pg.js init",
+    "start": "node packages/orchestrator/scripts/start.js",
+    "db:start": "node db/pg.js start",
+    "db:stop": "node db/pg.js stop",
+    "db:status": "node db/pg.js status",
+    "db:migrate": "node db/migrate.js",
+    "test": "node --test packages/core/test/isolation.test.js packages/store-mcp/test/stdio.test.js packages/files-mcp/test/files.test.js packages/hdl/test/hdl.test.js packages/oracle-hcm-mcp/test/oracle.test.js packages/orchestrator/test/orchestrator.test.js packages/orchestrator/test/objects.test.js packages/orchestrator/test/templates.test.js packages/orchestrator/test/resolution.test.js",
+    "store-mcp": "node packages/store-mcp/src/server.js",
+    "files-mcp": "node packages/files-mcp/src/server.js",
+    "oracle-hcm-mcp": "node packages/oracle-hcm-mcp/src/server.js",
+    "mock-oracle": "node packages/oracle-hcm-mcp/src/mock.js",
+    "api": "node packages/orchestrator/src/server.js",
+    "dw": "node packages/orchestrator/src/cli.js",
+    "demo": "node packages/orchestrator/scripts/demo.js",
+    "loadtest": "node packages/orchestrator/scripts/loadtest.js",
+    "setup": "node packages/orchestrator/src/cli.js setup"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "pg": "^8.13.1",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,609 @@
+{
+  "_about": "Oracle HCM Data Loader errors DataWiz knows (D-056). Each rule: regular expressions (case-insensitive, tried in order, first rule that matches wins) with which group holds the attribute and the value; a plain explanation; steps a person can follow; and fix, what DataWiz can do itself: reference (look the right value up in Oracle), reference_date (move the record's start date to when the referenced value starts), enter (a person types the value; DataWiz may suggest one), or guide (explain only). Oracle words messages differently by release and language; add variants here as they are seen. A rule's slots say which record values fill Oracle's unfilled placeholders ({0}, {1}...) in its message.",
+  "rules": [
+    {
+      "id": "lookup_code",
+      "title": "Not one of Oracle's allowed codes",
+      "patterns": [
+        {
+          "rx": "The (.+?) value for the (\\w+) attribute (?:is|isn'?t|is not) (?:invalid|valid)(?: and doesn'?t exist in the list of values)?",
+          "attr": 2,
+          "value": 1
+        },
+        {
+          "rx": "(?:doesn'?t|does not) exist in the list of values.{0,40}?(?:for|of) (?:the )?(\\w+)",
+          "attr": 1
+        },
+        {
+          "rx": "(?:isn'?t|is not) a valid (?:lookup )?code (?:for|in) (?:the )?(?:lookup type )?(\\w+)",
+          "lookup": 1
+        },
+        {
+          "rx": "valid value for the lookup type (\\w+)",
+          "lookup": 1
+        },
+        {
+          "rx": "The (\\w+) value (?:\"|')?(.+?)(?:\"|')? (?:isn'?t|is not) a valid (?:lookup )?(?:code|value)",
+          "attr": 1,
+          "value": 2
+        }
+      ],
+      "explain": "This field only takes one of the codes Oracle keeps for it (a list of values), and the value sent isn't one of them, often because the file has the label or a number in front of the code instead of the code itself.",
+      "steps": [
+        "Use the code exactly as Oracle has it (for example APPROVED, not \"1 APPROVED\" or \"Approved\").",
+        "Pick the right code from the list DataWiz shows; the correction run sends only these records again."
+      ],
+      "fix": "code"
+    },
+    {
+      "id": "invalid_reference",
+      "title": "A value Oracle doesn't have",
+      "patterns": [
+        {
+          "rx": "valid value for the (\\w+) attribute\\. The current values? (?:is|are) (.+?)\\.?\\s*$",
+          "attr": 1,
+          "value": 2
+        },
+        {
+          "rx": "The value of the attribute ([A-Za-z][A-Za-z ]{0,60}?) (?:isn'?t|is not) valid",
+          "attr": 1,
+          "words": true
+        },
+        {
+          "rx": "The value (?:\"|')?(.+?)(?:\"|')? (?:of|for) the (\\w+) attribute (?:isn'?t|is not) valid",
+          "attr": 2,
+          "value": 1
+        },
+        {
+          "rx": "^(?:The )?(\\w+) (?:\"|')?(.+?)(?:\"|')? (?:doesn'?t|does not) exist",
+          "attr": 1,
+          "value": 2
+        },
+        {
+          "rx": "(?:can'?t|cannot|couldn'?t|could not|unable to) find (?:a |an |the )?(\\w+)(?: with the (?:name|code|value))? (?:\"|')?(.+?)(?:\"|')?\\.?$",
+          "attr": 1,
+          "value": 2
+        }
+      ],
+      "explain": "The record points to something (a location, job, department, grade, business unit...) that Oracle doesn't have under that name or code, or that sits in a reference set this record can't use.",
+      "steps": [
+        "Check the spelling against Oracle.",
+        "If it should exist, load it first (for example a Location file before positions).",
+        "Otherwise pick a value Oracle has."
+      ],
+      "fix": "reference"
+    },
+    {
+      "id": "inactive_on_date",
+      "title": "Not active on the record's date",
+      "patterns": [
+        {
+          "rx": "The value (?:\"|')?(.+?)(?:\"|')? (?:for|of) the (\\w+)(?: attribute)? (?:isn'?t|is not|wasn'?t) (?:active|effective|valid) (?:as of|on)",
+          "attr": 2,
+          "value": 1
+        },
+        {
+          "rx": "The (\\w+)(?: attribute)? (?:isn'?t|is not|wasn'?t) (?:active|effective) (?:as of|on) (?:the )?(?:effective )?(?:start )?date",
+          "attr": 1
+        },
+        {
+          "rx": "(\\w+) (?:\"|')?(.+?)(?:\"|')? (?:isn'?t|is not) (?:active|effective|valid) (?:as of|on) (?:the )?(?:effective )?(?:start )?date",
+          "attr": 1,
+          "value": 2
+        }
+      ],
+      "explain": "What the record points to exists in Oracle, but only from a later date (or it was ended before). Oracle checks it on the record's own start date.",
+      "steps": [
+        "Start the record on or after the date the referenced value starts in Oracle.",
+        "Or ask the Oracle team to back-date the referenced value."
+      ],
+      "fix": "reference_date"
+    },
+    {
+      "id": "required_missing",
+      "title": "A required value is missing",
+      "patterns": [
+        {
+          "rx": "You must (?:provide|enter|specify|supply) (?:a value for )?(?:the )?(\\w+)",
+          "attr": 1
+        },
+        {
+          "rx": "(?:A value is|Value) required for (?:the )?(\\w+)",
+          "attr": 1
+        },
+        {
+          "rx": "The (\\w+)(?: attribute)? is (?:required|mandatory)",
+          "attr": 1
+        },
+        {
+          "rx": "(?:missing|no) value for (?:the )?(?:mandatory )?(?:attribute )?(\\w+)",
+          "attr": 1
+        },
+        {
+          "rx": "ORA-01400: cannot insert NULL into \\(\"[^\"]+\"\\.\"[^\"]+\"\\.\"(\\w+)\"\\)",
+          "attr": 1,
+          "column": true
+        }
+      ],
+      "explain": "Oracle needs a value that the record doesn't have.",
+      "steps": [
+        "Fill in the value for these records.",
+        "If every record takes the same value, you can give it once for all of them."
+      ],
+      "fix": "enter"
+    },
+    {
+      "id": "too_long",
+      "title": "A value is too long",
+      "patterns": [
+        {
+          "rx": "(?:value (?:for|of) )?(?:the )?(\\w+)(?: attribute)? (?:is too long|exceeds (?:the )?maximum (?:length|size)|is longer than)",
+          "attr": 1
+        },
+        {
+          "rx": "ORA-12899: value too large for column \"[^\"]+\"\\.\"[^\"]+\"\\.\"(\\w+)\" \\(actual: \\d+, maximum: (\\d+)\\)",
+          "attr": 1,
+          "max": 2,
+          "column": true
+        }
+      ],
+      "explain": "Oracle allows fewer characters for this field than the record has.",
+      "steps": [
+        "Shorten the value. DataWiz suggests a shortened version; check it still makes sense."
+      ],
+      "fix": "enter"
+    },
+    {
+      "id": "bad_number",
+      "title": "Not a number",
+      "patterns": [
+        {
+          "rx": "(\\w+)(?: attribute)? (?:value )?(?:isn'?t|is not|must be) (?:a )?(?:valid )?(?:number|numeric)",
+          "attr": 1
+        },
+        {
+          "rx": "ORA-01722"
+        }
+      ],
+      "explain": "Oracle expected a number and got text (for example a currency sign, a comma or a word).",
+      "steps": [
+        "Write the number with digits and a decimal point only, for example 1500.50."
+      ],
+      "fix": "enter"
+    },
+    {
+      "id": "bad_date",
+      "title": "A date Oracle can't read",
+      "patterns": [
+        {
+          "rx": "(?:date|value) (?:\"|')?(.+?)(?:\"|')? (?:for (?:the )?(\\w+) )?(?:isn'?t|is not|doesn'?t match) (?:a valid date|in the (?:correct|required) format)",
+          "attr": 2,
+          "value": 1
+        },
+        {
+          "rx": "ORA-018(?:61|43|47|39|30)"
+        }
+      ],
+      "explain": "A date isn't in a form Oracle accepts, or doesn't exist (like 31 February).",
+      "steps": [
+        "Correct the date in your file; DataWiz writes dates the way Oracle wants once it can read them.",
+        "Check day and month aren't swapped."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "date_order",
+      "title": "Dates in the wrong order",
+      "patterns": [
+        {
+          "rx": "start date (?:must|should|has to) be (?:before|earlier than|on or before) the end date"
+        },
+        {
+          "rx": "end date (?:must|should) be (?:after|later than|on or after) the start date"
+        },
+        {
+          "rx": "start date (?:can'?t|cannot) be (?:later|after)"
+        },
+        {
+          "rx": "(?:date of birth|birth date) (?:must|should) be (?:before|earlier)"
+        }
+      ],
+      "explain": "A start date comes after an end date (or a birth date after a hire date).",
+      "steps": [
+        "Correct the dates in your file so they run in order."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "before_parent_start",
+      "title": "Earlier than the person or record it belongs to",
+      "patterns": [
+        {
+          "rx": "(?:person|worker|assignment|work relationship|employee)[^.]{0,40}(?:isn'?t|is not|wasn'?t) (?:active|valid|effective|employed) (?:on|as of)"
+        },
+        {
+          "rx": "(?:date|effective start date) (?:is |must be )?(?:before|earlier than) the (?:hire|start) date"
+        }
+      ],
+      "explain": "The record starts before the person (or the record it belongs to) exists in Oracle, for example a salary dated before the hire date.",
+      "steps": [
+        "Start the record on or after the person's hire date.",
+        "If the hire date itself is wrong, fix it in the worker file and load that first."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "duplicate_in_file",
+      "title": "The same record twice in one file",
+      "patterns": [
+        {
+          "rx": "(?:duplicate|more than one) (?:source system ID|source key|record)"
+        },
+        {
+          "rx": "appears more than once in the (?:file|data set)"
+        },
+        {
+          "rx": "source system (?:ID|key)[^.]{0,60}(?:more than once|duplicated)"
+        }
+      ],
+      "explain": "Two lines describe the same record, so Oracle doesn't know which one to keep.",
+      "steps": [
+        "Keep one line per record (usually the latest).",
+        "If they really are different records, give each its own key."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "already_exists",
+      "title": "Already in Oracle",
+      "patterns": [
+        {
+          "rx": "already exists"
+        },
+        {
+          "rx": "is already (?:used|in use|assigned)"
+        },
+        {
+          "rx": "must be unique"
+        },
+        {
+          "rx": "(?:isn'?t|is not) unique"
+        },
+        {
+          "rx": "ORA-00001"
+        }
+      ],
+      "explain": "Oracle already has a record with this number or name, created outside this load (or with a different source key).",
+      "steps": [
+        "If it's the same record, leave it out: it's already there.",
+        "If it's a different record, give it a new number or name.",
+        "To update the existing one, load it with the same source system owner and ID it was created with."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "parent_missing",
+      "title": "The record it belongs to isn't in Oracle",
+      "patterns": [
+        {
+          "rx": "(?:parent|referenced) (?:record|object|component)[^.]{0,40}(?:doesn'?t|does not|wasn'?t|was not|couldn'?t|could not) (?:exist|be found|found)"
+        },
+        {
+          "rx": "No (?:matching )?(?:record|object)[^.]{0,20}found for (?:the )?(?:source system ID|key|user key)"
+        },
+        {
+          "rx": "The (\\w+)\\(SourceSystemId\\) (?:value )?(?:isn'?t|is not) valid",
+          "attr": 1
+        },
+        {
+          "rx": "(?:couldn'?t|could not|unable to) (?:find|resolve) the (?:parent|source system ID)"
+        }
+      ],
+      "explain": "The record belongs to another one (a salary to a worker, a grade rate to a grade) that Oracle can't find.",
+      "steps": [
+        "Load the parent first (for example workers before salaries), then load these again.",
+        "Check both files use the same source system owner and keys."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "unknown_attribute",
+      "title": "Oracle doesn't know a field name in the file",
+      "patterns": [
+        {
+          "rx": "(?:the )?(\\w+) attribute is unknown for .+? version of the (\\w+) business object",
+          "attr": 1
+        },
+        {
+          "rx": "attribute (\\w+) (?:isn'?t|is not) (?:valid|supported|recognized|recognised) for (?:the )?(?:business object|component)",
+          "attr": 1
+        },
+        {
+          "rx": "METADATA line can'?t be processed"
+        }
+      ],
+      "explain": "Oracle can't read this file because its header names a column Oracle's file for this object doesn't have. Nothing in the file was loaded, not because of your data, but because of that column name.",
+      "steps": [
+        "Leave the column out: DataWiz removes it from this object's file for this project and sends all its records again.",
+        "If you need that field in Oracle, check its exact name in Oracle (Data Exchange > View Business Objects) and tell us."
+      ],
+      "fix": "drop_field"
+    },
+    {
+      "id": "missing_keys",
+      "title": "Oracle can't tell which record a line is",
+      "patterns": [
+        {
+          "rx": "doesn'?t include values that define a unique reference"
+        },
+        {
+          "rx": "(?:no|missing) (?:user )?keys? (?:values )?(?:to|that) (?:identify|define)"
+        },
+        {
+          "rx": "Include values for at least one of the supported keys"
+        }
+      ],
+      "explain": "Every line must say which record it is: a source system owner and ID, or the full set of the object's own keys (for example person number, plan and date). These lines had neither in a form Oracle accepts.",
+      "steps": [
+        "DataWiz now writes a source system ID on every line for built-in objects: load the same files again.",
+        "For an object added from an Oracle template, map a column to its SourceSystemId, or map all of its key fields."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "file_definition",
+      "title": "Oracle stopped the whole file",
+      "patterns": [
+        {
+          "rx": "file definition for the .+? business object has critical errors"
+        },
+        {
+          "rx": "should not be loaded until these issues are resolved"
+        }
+      ],
+      "explain": "Oracle stopped this whole file before reading any record, because of the error in its header listed with it. Fix that and the whole file loads.",
+      "steps": [
+        "Fix the line errors listed for this file; the whole file then loads."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "not_enrolled",
+      "title": "Not enrolled in the absence plan",
+      "patterns": [
+        {
+          "rx": "(?:isn'?t|is not|wasn'?t|was not|not) enrolled in the (.+?) plan"
+        }
+      ],
+      "slots": {
+        "0": [
+          "ProcDate",
+          "EffectiveStartDate",
+          "StartDate",
+          "DateFrom"
+        ],
+        "1": [
+          "PersonNumber"
+        ],
+        "2": [
+          "PlanName"
+        ]
+      },
+      "explain": "Oracle only keeps accrual balances (and plan absences) for people enrolled in the absence plan on that date. These people aren't enrolled in the plan on the balance date yet.",
+      "steps": [
+        "In Oracle, check each person's plan participation (Absences > the person > Plan Participation, or the Absence Plan Enrollment report).",
+        "Enroll them: run the Evaluate Absence Plan Participation process for these people (or load their plan enrollments), then load the balances again.",
+        "If they're enrolled from a later date, use a balance date (ProcdDate) on or after the enrollment start.",
+        "Check the plan name matches the plan in Oracle exactly."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "absence_overlap",
+      "title": "Overlaps another absence",
+      "patterns": [
+        {
+          "rx": "overlaps? (?:with )?(?:an(?:other)? |the )?(?:existing )?absence"
+        },
+        {
+          "rx": "already (?:has|have) an absence (?:for|on|during)"
+        }
+      ],
+      "slots": {
+        "1": [
+          "PersonNumber"
+        ]
+      },
+      "explain": "The person already has an absence in Oracle on some of these days, and Oracle doesn't allow two absences at the same time.",
+      "steps": [
+        "Check the person's existing absences in Oracle for these dates.",
+        "Change the start or end date so they don't overlap, or remove the duplicate from your file if it's already in Oracle."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "absence_balance",
+      "title": "Not enough balance or entitlement",
+      "patterns": [
+        {
+          "rx": "(?:insufficient|not enough) (?:accrual )?(?:balance|entitlement)"
+        },
+        {
+          "rx": "exceeds? the (?:available |maximum )?(?:balance|entitlement|limit)"
+        }
+      ],
+      "explain": "The absence uses more time than the person has available in the plan on that date.",
+      "steps": [
+        "Load the person's accrual balance first (a PersonAccrualDetail file), then the absences.",
+        "Or check whether the plan allows a negative balance, and the absence's dates and duration."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "absence_eligibility",
+      "title": "Not eligible for this absence type",
+      "patterns": [
+        {
+          "rx": "(?:isn'?t|is not|aren'?t|are not) eligible for (?:the )?(?:absence type|plan)"
+        },
+        {
+          "rx": "eligibility (?:profile|criteria)[^.]{0,40}(?:isn'?t|not) met"
+        }
+      ],
+      "explain": "The person doesn't meet the eligibility rules Oracle has for this absence type or plan on that date.",
+      "steps": [
+        "Check the absence type's eligibility profile in Oracle against the person's assignment (legal employer, location, grade...).",
+        "Use an absence type the person is eligible for, or ask the absence setup team about the rule."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "work_schedule",
+      "title": "No work schedule to count the days",
+      "patterns": [
+        {
+          "rx": "(?:no|doesn'?t have a|does not have a|without a) (?:valid |primary )?(?:work )?schedule"
+        },
+        {
+          "rx": "duration (?:couldn'?t|could not|can'?t|cannot) be calculated"
+        }
+      ],
+      "explain": "Oracle works out an absence's duration from the person's work schedule, and it can't find one for these dates.",
+      "steps": [
+        "Assign a work schedule to the person (or their legal employer or department) in Oracle, then load again.",
+        "Or give the duration yourself in the file (StartDateDuration / EndDateDuration)."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "cascade",
+      "title": "Held back by another error",
+      "patterns": [
+        {
+          "rx": "(?:weren'?t|were not|wasn'?t|was not) (?:processed|loaded|imported) because (?:of )?(?:an? )?errors? (?:in|on|with) (?:the )?(?:parent|another|related|other)"
+        },
+        {
+          "rx": "error in (?:a|the) (?:parent|related|another) (?:record|component|line)"
+        }
+      ],
+      "explain": "Nothing is wrong with these records: Oracle didn't process them because another file in the same load failed (often the bank before its branches and accounts). Send them again together once that is fixed.",
+      "steps": [
+        "Fix the other error on the same record; this one then goes in with it."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "source_owner",
+      "title": "Unknown source system owner",
+      "patterns": [
+        {
+          "rx": "source system owner[^.]{0,60}(?:isn'?t|is not) (?:valid|a valid)"
+        },
+        {
+          "rx": "SourceSystemOwner[^.]{0,60}(?:isn'?t|is not) (?:valid|a valid)"
+        },
+        {
+          "rx": "HRC_SOURCE_SYSTEM_OWNER"
+        }
+      ],
+      "explain": "Every HDL line names a source system owner, and Oracle doesn't have the one DataWiz is using.",
+      "steps": [
+        "In DataWiz Settings, set the source system owner to a code in Oracle's HRC_SOURCE_SYSTEM_OWNER lookup (HRC_SQLLOADER always works).",
+        "Or ask the Oracle team to add your code to that lookup."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "future_dated",
+      "title": "Later changes already in Oracle",
+      "patterns": [
+        {
+          "rx": "future[- ]dated (?:change|record|row)s? (?:exist|already)"
+        },
+        {
+          "rx": "there (?:are|is) (?:a )?future[- ]dated"
+        },
+        {
+          "rx": "changes? exists? after (?:the|this) (?:effective )?date"
+        }
+      ],
+      "explain": "Oracle already holds changes for this record dated after the one being loaded, so it won't insert one in between.",
+      "steps": [
+        "Load changes in date order, oldest first.",
+        "Or ask the Oracle team whether the later changes can be removed and loaded again."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "bu_employer",
+      "title": "Business unit and employer don't match",
+      "patterns": [
+        {
+          "rx": "business unit[^.]{0,80}(?:isn'?t|is not) (?:valid|associated|assigned)[^.]{0,40}legal employer"
+        },
+        {
+          "rx": "legal employer[^.]{0,80}(?:isn'?t|is not) (?:valid|associated)[^.]{0,40}business unit"
+        }
+      ],
+      "explain": "The business unit and the legal employer on the record aren't linked to each other in Oracle.",
+      "steps": [
+        "Use a business unit that belongs to the legal employer (Oracle: Manage Business Unit Set Assignment / legal employer setup).",
+        "Or ask the Oracle team to link them."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "access",
+      "title": "The integration user isn't allowed",
+      "patterns": [
+        {
+          "rx": "(?:don'?t|do not) have (?:the )?(?:access|privilege|permission)"
+        },
+        {
+          "rx": "not authori[sz]ed"
+        },
+        {
+          "rx": "insufficient privileges"
+        },
+        {
+          "rx": "data security"
+        }
+      ],
+      "explain": "The Oracle user DataWiz loads with may not create or change these records.",
+      "steps": [
+        "Ask the Oracle security team to give the integration user the HCM Data Loader roles and data access for these records."
+      ],
+      "fix": "guide"
+    },
+    {
+      "id": "technical",
+      "title": "A technical problem in Oracle",
+      "patterns": [
+        {
+          "rx": "ORA-\\d{5}"
+        },
+        {
+          "rx": "unexpected error"
+        },
+        {
+          "rx": "internal error"
+        },
+        {
+          "rx": "timed? ?out"
+        },
+        {
+          "rx": "deadlock"
+        },
+        {
+          "rx": "try again later"
+        }
+      ],
+      "explain": "Oracle hit a technical problem that isn't about your data.",
+      "steps": [
+        "Load these records again.",
+        "If it keeps happening, give the message to the Oracle team; it names the database error."
+      ],
+      "fix": "guide"
+    }
+  ]
+}

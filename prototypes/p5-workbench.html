@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataWiz data workbench</title>
+<meta name="claude:search" content="Prototype 5 of an HR data migration agent: a spreadsheet-style workbench showing legacy HR rows with problem cells highlighted, an issue inspector with automatic and manual fixes, and bottom tabs for mapping, HDL preview, upload progress and results for Oracle HCM.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+body{display:flex;flex-direction:column}
+.wrap{flex:1;display:grid;grid-template-columns:230px minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.tree{grid-row:1/3;border-right:1px solid var(--line);background:var(--zone);padding:12px;overflow:auto;font-size:13.5px}
+.tree h3{font-size:13px;color:var(--mut);margin:12px 0 6px}
+.tree button{display:flex;width:100%;justify-content:space-between;gap:6px;align-items:center;border:0;background:none;padding:7px 8px;border-radius:6px;cursor:pointer;text-align:left}
+.tree button.on{background:var(--bg);box-shadow:0 0 0 1px var(--line);font-weight:600}
+.center{display:flex;flex-direction:column;min-height:0}
+.gtool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+.gwrap{overflow:auto;flex:1}
+.sheet{border-collapse:separate;border-spacing:0;font-size:13px}
+.sheet th{position:sticky;top:0;background:var(--zone);z-index:1;border-right:1px solid var(--line)}
+.sheet td{white-space:nowrap;border-right:1px solid var(--line);padding:6px 9px;cursor:cell;font-family:Consolas,monospace;font-size:12.5px}
+.sheet td.rn{color:var(--mut);background:var(--zone);text-align:right;cursor:default}
+.sheet td.err{background:var(--errbg);box-shadow:inset 0 0 0 1px var(--err)}
+.sheet td.warn{background:var(--warnbg);box-shadow:inset 0 0 0 1px var(--warn)}
+.sheet td.info{background:var(--infobg)}
+.sheet td.fixed{background:var(--okbg);color:var(--ok)}
+.sheet td.edited{background:var(--infobg);color:var(--info);font-weight:600}
+.sheet td.cur{outline:2px solid var(--brand);outline-offset:-2px}
+.sheet td input{font:inherit;width:100%;min-width:9em;border:0;background:var(--bg);padding:0}
+.side{border-left:1px solid var(--line);padding:14px;overflow:auto}
+.bottom{grid-column:2/4;border-top:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;max-height:46vh}
+.bottom .bd{overflow:auto;padding:12px 14px}
+.bottom.min .bd{display:none}
+@media(max-width:1100px){.wrap{grid-template-columns:200px minmax(0,1fr)}.side{grid-column:2;border-left:0;border-top:1px solid var(--line)}.bottom{grid-column:1/3}.tree{grid-row:1/2}}
+@media(max-width:700px){.wrap{display:flex;flex-direction:column}.tree{max-height:180px}.gwrap{max-height:360px}.bottom{max-height:none}}
+</style></head><body>
+<div id="top"></div>
+<div class="wrap"><nav class="tree" id="tree" aria-label="Files and objects"></nav>
+<section class="center"><div class="gtool" id="gtool"></div><div class="gwrap"><table class="sheet" id="sheet"></table></div></section>
+<aside class="side" id="side"></aside>
+<section class="bottom" id="bottom"></section></div>
+<script src="shared/dw.js"></script>
+<script>
+{
+const D = DW, S = D.state;
+S.gates.scope = { by: 'R. Iyer (consultant)', at: '09:42' };
+const cols = ['EMPLID', 'FIRST_NM', 'LAST_NM', 'BIRTHDATE', 'SEX', 'EMAIL_ADDR', 'HIRE_DT', 'DEPTID', 'JOBCODE', 'LOCATION', 'MGR_ID', 'NATIONAL_ID'];
+const rows = [
+  ['E1001', 'JOHN', 'SMITH', '23/05/1988', 'Male', ' J.Smith@Brightline.com', '2020-01-06', 'D-OPS', 'J-210', 'LOC-BOS', 'E1007', '123-45-6789'],
+  ['E1002', 'Maria', 'Lopez', '11/02/1979', 'Female', 'm.lopez@brightline.com', '2019-03-11', 'D-FIN', 'J-120', 'LOC-NWK', 'E1009', '987-65-4321'],
+  ['E1003', 'Wei', 'Li', '30/07/1990', 'Male', 'w.li@brightline.com', '2021-05-17', 'D-OPS', 'J-210', 'LOC-BOS', 'E1007', '222-33-4444'],
+  ['E1010', 'Aisha', 'Khan', '04/05/1988', 'Female', 'A.Khan@brightline.com ', '2018-09-03', 'D-HR', 'J-150', 'LOC-BOS', 'E1009', '333-44-5555'],
+  ['E1015', 'Tom', 'Hale', '19/12/1985', 'Male', 'mlee@', '2017-02-20', 'D-LOG', 'J-305', 'LOC-STL', 'E1020', '444-55-6666'],
+  ['E1033', 'Priya', 'Nair', '14/08/1993', 'Female', 'p.nair@brightline.com', '2022-03-01', 'D-OPS', 'J-998', 'LOC-DAL', 'E1007', '555-66-7777'],
+  ['E1052', 'Kofi', '', '07/08/1992', 'Male', 'k.okafor@brightline.com', '2020-11-09', 'D-LOG', 'J-305', 'LOC-ATL', 'E1020', '666-77-8888'],
+  ['E1090', 'Carlos', 'Diaz', '28/01/1987', 'Male', 'c.diaz@brightline.com', '2016-06-13', 'D-LOG', 'J-999', 'LOC-STL', 'E1020', '777-88-9999'],
+  ['E1187', 'Sam', 'Berg', '02/10/1995', 'Unknown', 's.berg@brightline.com', '2023-01-09', 'D-IT', 'J-410', 'LOC-SEA', 'E1030', '888-99-0000'],
+  ['E1204', 'Ana', 'Ruiz', '17/06/1991', 'Female', 'a.ruiz@brightline.com', '2019-10-07', 'D-FIN', 'J-120', 'LOC-NWK', 'E1009', '111-22-3333'],
+  ['E1204', 'Ana', 'Ruiz-Lopez', '17/06/1991', 'Female', 'a.ruizlopez@brightline.com', '2021-04-12', 'D-FIN', 'J-125', 'LOC-NWK', 'E1009', '111-22-3333'],
+  ['E1240', 'Hana', '', '25/11/1989', 'Female', 'h.sato@brightline.com', '2021-10-01', 'D-IT', 'J-410', 'LOC-SEA', 'E1030', '999-00-1111'],
+  ['E1311', 'Li', 'Wei', '09/09/1994', 'Male', 'li.wei@brightline.com', '2024-02-05', 'D-IT', 'J-410', 'LOC-SEA', 'E1030', '121-21-2121'],
+  ['E1311', 'Wei', 'Li', '09/09/1994', 'Male', 'wei.li@brightline.com', '2024-06-03', 'D-OPS', 'J-210', 'LOC-BOS', 'E1007', '131-31-3131']
+];
+const edits = {}; let cur = null, onlyIssues = false, btab = 'Issues', bmin = false, view = 'employees.csv';
+const ids = rows.map(r => r[0]);
+function cellIssue(r, c) {
+  const v = rows[r][c], col = cols[c];
+  if (col === 'EMPLID' && ids.filter(x => x === v).length > 1) return 'V-102';
+  if (col === 'LAST_NM' && !v) return 'V-104';
+  if (col === 'BIRTHDATE' && +v.slice(0, 2) <= 12) return 'V-105';
+  if (col === 'SEX') return 'V-101';
+  if (col === 'EMAIL_ADDR' && (v !== v.trim().toLowerCase() || !/@.+\./.test(v))) return 'V-106';
+  if (col === 'JOBCODE' && /J-99[89]/.test(v)) return 'V-103';
+  if (col === 'NATIONAL_ID') return 'V-107';
+  return null;
+}
+const fixes = { 'V-101': v => ({ Male: 'M', Female: 'F', Unknown: 'ORA_HRX_U' }[v]), 'V-105': v => `${v.slice(6)}/${v.slice(3, 5)}/${v.slice(0, 2)}`, 'V-106': v => /@.+\./.test(v) ? v.trim().toLowerCase() : '(left out)', 'V-107': v => 'XXX-XX-' + v.slice(-4), 'V-103': v => v === 'J-998' ? 'J-210' : 'J-305' };
+function shown(r, c) {
+  const k = r + ':' + c, id = cellIssue(r, c), i = id && D.issues.find(x => x.id === id);
+  if (edits[k] != null) return { v: edits[k], cls: 'edited' };
+  if (i && i.status === 'auto') return { v: fixes[id] ? fixes[id](rows[r][c]) : rows[r][c], cls: 'fixed' };
+  if (i && (i.status === 'manual' || i.status === 'ignored')) return { v: id === 'V-103' ? fixes[id](rows[r][c]) : rows[r][c], cls: i.status === 'manual' ? 'fixed' : '' };
+  return { v: rows[r][c], cls: i ? i.sev : '' };
+}
+function sheet() {
+  const list = rows.map((_, r) => r).filter(r => !onlyIssues || cols.some((_, c) => { const id = cellIssue(r, c); return id && id !== 'V-107' && D.issues.find(x => x.id === id).status === 'open'; }));
+  document.getElementById('sheet').innerHTML = `<thead><tr><th>#</th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${list.map(r => `<tr><td class="rn">${r + 2}</td>${cols.map((_, c) => { const s = shown(r, c); return `<td class="${s.cls} ${cur && cur.r === r && cur.c === c ? 'cur' : ''}" data-r="${r}" data-c="${c}" tabindex="0">${D.esc(s.v) || '&nbsp;'}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
+}
+function side() {
+  if (!cur) return `<h2>Inspector</h2><p class="mut">Click a highlighted cell to see why it fails and how to fix it. Double-click any cell to edit it.</p><h3 style="margin-top:14px">Colour key</h3><p class="small"><span class="chip err">Error</span> <span class="chip warn">Warning</span> <span class="chip info">Info</span> <span class="chip ok">Fixed</span> <span class="chip info">Edited by you</span></p>`;
+  const id = cellIssue(cur.r, cur.c), i = id && D.issues.find(x => x.id === id), s = shown(cur.r, cur.c);
+  return `<h2>Row ${cur.r + 2} · ${cols[cur.c]}</h2><p class="small mut">${D.esc(rows[cur.r][0])} ${D.esc(rows[cur.r][1])} ${D.esc(rows[cur.r][2])}</p>
+    <div class="field"><label for="cv">Value</label><input id="cv" value="${D.esc(s.v)}"></div><div class="row"><button class="btn sm pri" id="cvs">Save this cell</button>${edits[cur.r + ':' + cur.c] != null ? '<button class="btn sm" id="cvu">Revert</button>' : ''}</div>
+    <p class="small mut">Original: <code>${D.esc(rows[cur.r][cur.c]) || 'blank'}</code>${i && fixes[id] ? ` · agent's fix: <code>${D.esc(fixes[id](rows[cur.r][cur.c]))}</code>` : ''}</p>
+    ${i ? `<h3 style="margin:14px 0 8px">Finding</h3>${D.issueCard(i)}` : '<p class="chip ok">No findings in this cell</p>'}`;
+}
+function tree() {
+  const fc = f => D.issues.filter(i => i.file === f && i.status === 'open').length;
+  return `<h3 style="margin-top:0">Legacy files</h3>${D.files.map(f => `<button class="${view === f.name ? 'on' : ''}" data-view="${f.name}"><span>${f.name}</span>${fc(f.name) ? `<span class="chip ${D.issues.some(i => i.file === f.name && i.sev === 'err' && i.status === 'open') ? 'err' : 'warn'}">${fc(f.name)}</span>` : '<span class="chip ok">✓</span>'}</button>`).join('')}
+    <h3>Oracle objects</h3>${D.objects.map(o => `<button data-mapobj="${o.name}"><span>${o.name}</span><span class="small mut">${D.fmt(o.total)}</span></button>`).join('')}
+    <h3>Approvals</h3>${Object.entries(S.gates).map(([g, v]) => `<div class="row small" style="justify-content:space-between;padding:3px 8px"><span>${g[0].toUpperCase() + g.slice(1)}</span>${v ? `<span class="chip ok">${v.at}</span>` : '<span class="chip mut">waiting</span>'}</div>`).join('')}`;
+}
+function gtool() {
+  const c = D.counts();
+  let gate = !S.gates.fixes ? '<button class="btn gate sm" data-g="fixes">Approve fixes</button>' : !S.gates.mapping ? '<button class="btn gate sm" data-g="mapping">Approve mapping</button>' : !S.transformed ? '<button class="btn pri sm" id="gen">Generate HDL</button>' : !S.upload ? '<button class="btn gate sm" data-g="submit">Approve & submit</button>' : `<span class="small"><b>${S.upload.pct}%</b> uploaded</span>`;
+  return `<b>${D.esc(view)}</b><span class="small mut">${view === 'employees.csv' ? 'showing 14 of 1,248 rows' : 'preview'}</span><label class="small row"><input type="checkbox" id="oi" ${onlyIssues ? 'checked' : ''}> Rows with open findings only</label><span style="flex:1"></span><span class="chip err">${c.err}</span><span class="chip warn">${c.warn}</span><button class="btn sm" data-act="auto-all">Apply all automatic fixes</button>${gate}`;
+}
+function bottom() {
+  const tabs = ['Issues', 'Mapping', 'HDL preview', 'Upload', 'Results'];
+  const body = { Issues: () => D.issuesBlock(), Mapping: () => `${D.mapObjTabs(S.mapObj)}<div style="margin-top:8px">${D.mappingTable(S.mapObj)}</div>`, 'HDL preview': () => S.transformed ? `${D.mapObjTabs(S.mapObj)}<pre class="hdl" style="margin-top:8px">${D.esc(D.hdl(S.mapObj))}</pre>` : '<p class="mut">Generate HDL after the mapping is approved.</p>', Upload: () => D.progressBlock(), Results: () => D.resultsBlock() }[btab]();
+  return `<div class="tabs" style="padding:0 8px">${tabs.map(t => `<button class="${t === btab ? 'on' : ''}" data-btab="${t}">${t}</button>`).join('')}<span style="flex:1"></span><button data-bmin="1" aria-label="Collapse panel">${bmin ? '▲ Expand' : '▼ Collapse'}</button></div><div class="bd">${body}</div>`;
+}
+function render() {
+  document.getElementById('top').innerHTML = D.topbar('Prototype 5 · Data workbench');
+  document.getElementById('tree').innerHTML = tree();
+  document.getElementById('gtool').innerHTML = gtool();
+  sheet();
+  document.getElementById('side').innerHTML = side();
+  const b = document.getElementById('bottom'); b.className = 'bottom' + (bmin ? ' min' : ''); b.innerHTML = bottom();
+  document.getElementById('oi').onchange = e => { onlyIssues = e.target.checked; render(); };
+  const sv = document.getElementById('cvs'); if (sv) sv.onclick = () => { edits[cur.r + ':' + cur.c] = document.getElementById('cv').value; D.toast('Cell saved; re-validated'); render(); };
+  const uv = document.getElementById('cvu'); if (uv) uv.onclick = () => { delete edits[cur.r + ':' + cur.c]; render(); };
+  document.querySelectorAll('[data-g]').forEach(x => x.onclick = () => D.approve(x.dataset.g, () => { if (x.dataset.g === 'submit') { D.startUpload(); btab = 'Upload'; } else if (x.dataset.g === 'fixes') btab = 'Mapping'; render(); }));
+  const gen = document.getElementById('gen'); if (gen) gen.onclick = () => { S.transformed = true; btab = 'HDL preview'; D.toast('7 HDL files generated'); render(); };
+}
+document.addEventListener('click', e => {
+  const td = e.target.closest('#sheet td[data-r]'); if (td) { cur = { r: +td.dataset.r, c: +td.dataset.c }; return render(); }
+  const t = e.target.closest('[data-btab]'); if (t) { btab = t.dataset.btab; bmin = false; return render(); }
+  if (e.target.closest('[data-bmin]')) { bmin = !bmin; return render(); }
+  const v = e.target.closest('[data-view]'); if (v) { view = v.dataset.view; if (view !== 'employees.csv') D.toast('Prototype shows the grid for employees.csv only'); view = 'employees.csv'; return render(); }
+  const m = e.target.closest('[data-mapobj]'); if (m) { S.mapObj = m.dataset.mapobj; btab = 'Mapping'; bmin = false; return render(); }
+});
+document.addEventListener('dblclick', e => {
+  const td = document.elementFromPoint(e.clientX, e.clientY)?.closest('#sheet td[data-r]'); if (!td) return;
+  const r = +td.dataset.r, c = +td.dataset.c; cur = { r, c };
+  td.innerHTML = `<input value="${D.esc(shown(r, c).v)}" aria-label="Edit cell">`;
+  const inp = td.querySelector('input'); inp.focus(); inp.select();
+  const done = save => { if (save) edits[r + ':' + c] = inp.value; render(); };
+  inp.onkeydown = k => { if (k.key === 'Enter') done(true); if (k.key === 'Escape') done(false); };
+  inp.onblur = () => done(true);
+});
+let fin = false;
+D.on(() => { if (S.upload?.finished && !fin) { fin = true; btab = 'Results'; } render(); });
+render();
+}
+</script></body></html>

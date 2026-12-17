@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataWiz lineage canvas</title>
+<meta name="claude:search" content="Prototype 4 of an HR data migration agent: a lineage graph linking legacy HR files to Oracle HCM business objects in load-order waves. Nodes show issues, mapping confidence, upload progress and results; clicking a node opens an inspector with profile, issues, mapping, HDL and records.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+body{display:flex;flex-direction:column}
+.bar2{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px max(2vw,16px);border-bottom:1px solid var(--line)}
+.bar2 .sp{flex:1}
+.wrap{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:0}
+.canvas{overflow:auto;background:radial-gradient(circle,var(--line) 1px,transparent 1px) 0 0/22px 22px}
+.fig{position:relative;min-width:900px;height:100%;min-height:600px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.nd{cursor:pointer}
+.nd rect.b{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.nd.sel rect.b{stroke:var(--brand);stroke-width:3}
+.nd:hover rect.b{stroke:var(--brand2)}
+.nd text{fill:var(--ink);font:600 14px Inter,sans-serif}
+.nd text.s{fill:var(--mut);font-weight:400;font-size:12.5px}
+.colh{fill:var(--mut);font:600 13px Inter,sans-serif}
+.e{fill:none;stroke:var(--brand2);stroke-width:1.6;opacity:.6}
+.e.dep{stroke:var(--mut);stroke-dasharray:5 4;opacity:.7}
+.el{font:600 12px Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.insp{border-left:1px solid var(--line);padding:16px;overflow:auto;background:var(--bg)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid var(--brand2);vertical-align:middle;margin-right:4px}
+.legend i.d{border-top:2px dashed var(--mut)}
+@media(max-width:1100px){.wrap{grid-template-columns:1fr}.insp{border-left:0;border-top:1px solid var(--line)}.canvas{height:620px}}
+</style></head><body>
+<div id="top"></div>
+<div class="bar2" id="tb"></div>
+<div class="wrap"><div class="canvas"><div class="fig"><svg id="g" role="img" aria-label="Lineage from legacy files to Oracle business objects"></svg></div></div><aside class="insp" id="insp"></aside></div>
+<script src="shared/dw.js"></script>
+<script>
+{
+const D = DW, S = D.state;
+S.gates.scope = { by: 'R. Iyer (consultant)', at: '09:42' };
+let sel = { k: 'o', id: 'Worker' }, tab = 'Issues';
+const deps = [['Grade', 'Job'], ['Location', 'Department'], ['Job', 'Worker'], ['Department', 'Worker'], ['Location', 'Worker'], ['Worker', 'Salary'], ['Worker', 'PersonalPaymentMethod']];
+const svg = document.getElementById('g');
+function draw() {
+  const W = svg.clientWidth, H = svg.clientHeight, nw = Math.min(190, W * .17), nh = 58, top = 46;
+  const pos = {};
+  D.files.forEach((f, i) => pos['f' + f.name] = { x: 18, y: top + (H - top - 20) * (i + .5) / D.files.length - nh / 2 });
+  const waves = [1, 2, 3, 4], wx = w => W * (.34 + .165 * (w - 1));
+  waves.forEach(w => { const l = D.objects.filter(o => o.level === w); l.forEach((o, i) => pos['o' + o.name] = { x: wx(w), y: top + (H - top - 20) * (i + .5) / l.length - nh / 2 }); });
+  const path = (a, b) => { const x1 = a.x + nw, y1 = a.y + nh / 2, x2 = b.x, y2 = b.y + nh / 2, m = (x1 + x2) / 2; return `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`; };
+  let h = `<text class="colh" x="18" y="24">Legacy files</text>${waves.map(w => `<text class="colh" x="${wx(w)}" y="24">Oracle · wave ${w}</text>`).join('')}`;
+  D.objects.forEach(o => { const f = D.files.find(x => x.obj.includes(o.name)), a = pos['f' + f.name], b = pos['o' + o.name];
+    h += `<path class="e" d="${path(a, b)}"/>`;
+    const mx = (a.x + nw + b.x) / 2, my = (a.y + b.y) / 2 + nh / 2;
+    h += `<text class="el" x="${mx}" y="${my - 4}" text-anchor="middle" fill="${o.conf >= 90 ? 'var(--ok)' : 'var(--warn)'}">${S.gates.mapping ? '✓' : o.conf + '%'}</text>`; });
+  deps.forEach(([a, b]) => { const p = pos['o' + a], q = pos['o' + b]; h += `<path class="e dep" d="${path(p, q)}"/>`; });
+  const node = (key, id, title, sub, badge, prog, res) => { const p = pos[key], isSel = sel.id === id;
+    return `<g class="nd ${isSel ? 'sel' : ''}" data-k="${key[0]}" data-id="${D.esc(id)}" tabindex="0"><rect class="b" x="${p.x}" y="${p.y}" width="${nw}" height="${nh}" rx="9"/>
+      <text x="${p.x + 12}" y="${p.y + 23}">${D.esc(title.length > 22 ? title.slice(0, 20) + '…' : title)}</text><text class="s" x="${p.x + 12}" y="${p.y + 42}">${D.esc(res || sub)}</text>
+      ${prog != null ? `<rect x="${p.x + 1}" y="${p.y + nh - 6}" width="${nw - 2}" height="5" rx="2" fill="var(--zone)"/><rect x="${p.x + 1}" y="${p.y + nh - 6}" width="${(nw - 2) * prog}" height="5" rx="2" fill="${prog >= 1 ? 'var(--ok)' : 'var(--brand)'}"/>` : ''}
+      ${badge ? `<circle cx="${p.x + nw - 4}" cy="${p.y + 4}" r="11" fill="${badge.c}"/><text x="${p.x + nw - 4}" y="${p.y + 8.5}" text-anchor="middle" style="fill:#fff;font-size:12px">${badge.n}</text>` : ''}</g>`; };
+  D.files.forEach(f => { const o = D.issues.filter(i => i.file === f.name && i.status === 'open'); const e = o.filter(i => i.sev === 'err').length;
+    h += node('f' + f.name, f.name, f.name, `${f.fmt} · ${D.fmt(f.rows)} rows`, o.length ? { n: o.length, c: e ? 'var(--err)' : 'var(--warn)' } : null); });
+  D.objects.forEach(o => { const iss = D.issues.filter(i => i.obj === o.name && i.status === 'open'), e = iss.filter(i => i.sev === 'err').length, u = S.upload?.objs.find(x => x.name === o.name);
+    h += node('o' + o.name, o.name, o.name, `${D.fmt(o.total)} records`, iss.length ? { n: iss.length, c: e ? 'var(--err)' : 'var(--warn)' } : null, u ? u.done / u.total : null,
+      u?.phase === 'Completed' ? `${D.fmt(u.total - u.failed)} ✓  ${u.failed} ✗` : u ? `${D.fmt(u.total - u.done)} left` : null); });
+  svg.innerHTML = h;
+}
+const ro = new ResizeObserver(draw); ro.observe(svg);
+function inspector() {
+  if (sel.k === 'f') {
+    const f = D.files.find(x => x.name === sel.id), rs = D.rels.filter(r => r.from.startsWith(f.name) || r.to.startsWith(f.name));
+    return `<h2>${D.esc(f.name)}</h2><p class="small mut">${D.esc(f.fmt)} · ${D.esc(f.src)} · ${D.esc(f.size)}</p><div class="kv" style="margin:12px 0"><div><b>${D.fmt(f.rows)}</b><span>rows</span></div><div><b>${f.cols}</b><span>columns</span></div></div>
+      <h3>Relationships</h3>${rs.map(r => `<p class="small"><code>${D.esc(r.from)}</code> → <code>${D.esc(r.to)}</code> · <b>${r.match}%</b>${r.note ? `<br><span class="mut">${D.esc(r.note)}</span>` : ''}</p>`).join('')}
+      <h3 style="margin-top:14px">Findings</h3>${D.issues.filter(i => i.file === f.name).map(D.issueCard).join('') || '<p class="mut">None</p>'}`;
+  }
+  const o = D.objects.find(x => x.name === sel.id), tabs = ['Issues', 'Mapping', 'HDL', 'Results'];
+  return `<h2>${D.esc(o.name)}</h2><p class="small mut">${D.esc(o.file)} · wave ${o.level} · depends on ${deps.filter(d => d[1] === o.name).map(d => d[0]).join(', ') || 'nothing'}</p>
+    <div class="tabs">${tabs.map(t => `<button class="${t === tab ? 'on' : ''}" data-tab="${t}">${t}</button>`).join('')}</div><div style="margin-top:12px">${{
+      Issues: () => D.issuesBlock(o.name), Mapping: () => D.mappingTable(o.name),
+      HDL: () => S.transformed ? `<pre class="hdl">${D.esc(D.hdl(o.name))}</pre>` : '<p class="mut">Generated after mapping is approved.</p>',
+      Results: () => S.upload ? D.progressBlock() + '<div style="height:12px"></div>' + D.resultsBlock() : '<p class="mut">Not uploaded yet.</p>' }[tab]()}</div>`;
+}
+function toolbar() {
+  const c = D.counts(); let a;
+  if (!S.gates.fixes) a = `<span class="small"><b style="color:var(--err)">${c.err}</b> errors · <b>${c.warn}</b> warnings open</span><button class="btn" data-act="auto-all">Apply all automatic fixes</button><button class="btn gate" data-g="fixes">Approve fixes</button>`;
+  else if (!S.gates.mapping) a = '<span class="small">Edge labels show mapping confidence</span><button class="btn gate" data-g="mapping">Approve mapping</button>';
+  else if (!S.transformed) a = '<button class="btn pri" id="gen">Generate HDL</button>';
+  else if (!S.upload) a = '<button class="btn gate" data-g="submit">Approve & submit to Oracle</button>';
+  else a = `<div class="bar" style="width:200px"><i style="width:${S.upload.pct}%"></i></div><span class="small"><b>${S.upload.pct}%</b> · ${D.fmt(S.upload.objs.reduce((x, o) => x + o.total - o.done, 0))} left</span>`;
+  return `${D.stageBar(S.upload?.finished ? 7 : S.upload ? 6 : S.transformed ? 5 : S.gates.mapping ? 5 : S.gates.fixes ? 4 : 3)}<div class="legend"><span><i></i>maps to</span><span><i class="d"></i>loads after</span></div><span class="sp"></span>${a}`;
+}
+function render() {
+  document.getElementById('top').innerHTML = D.topbar('Prototype 4 · Lineage canvas');
+  document.getElementById('tb').innerHTML = toolbar();
+  document.getElementById('insp').innerHTML = inspector();
+  draw();
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => D.approve(b.dataset.g, () => { if (b.dataset.g === 'submit') { D.startUpload(); tab = 'Results'; } render(); }));
+  const gen = document.getElementById('gen'); if (gen) gen.onclick = () => { S.transformed = true; tab = 'HDL'; D.toast('7 HDL files generated'); render(); };
+}
+svg.addEventListener('click', e => { const n = e.target.closest('.nd'); if (n) { sel = { k: n.dataset.k, id: n.dataset.id }; render(); } });
+svg.addEventListener('keydown', e => { const n = e.target.closest('.nd'); if (n && e.key === 'Enter') { sel = { k: n.dataset.k, id: n.dataset.id }; render(); } });
+document.addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; render(); } });
+D.on(render); render();
+}
+</script></body></html>

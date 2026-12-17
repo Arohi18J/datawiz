@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataWiz UX prototypes</title>
+<meta name="claude:search" content="Hub for five clickable UI/UX prototypes of DataWiz, an AI agent that migrates legacy HR data into Oracle HCM through HDL: guided wizard, conversational copilot, command center, lineage canvas and data workbench, with a comparison of strengths and the features each covers.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.hero{background:var(--brand);color:#fff}
+.hero h1{font-size:clamp(30px,4vw,46px);max-width:20ch}
+.hero p{max-width:68ch;opacity:.92;margin:12px 0 0;font-size:16.5px}
+.flow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:26px}
+.flow div{background:#ffffff1a;border:1px solid #ffffff40;border-radius:8px;padding:9px 10px;font-size:13px}
+.flow div b{display:block;font:600 15px "Space Grotesk",sans-serif}
+.flow div.g{background:#fff;color:var(--brand);border-color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;max-width:1240px}
+.card{display:flex;flex-direction:column;gap:8px;padding:18px;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--brand2)}
+.card h2{font-size:21px}
+.card .pic{height:120px;border-radius:8px;background:var(--zone);overflow:hidden}
+.card .pic svg{width:100%;height:100%}
+.card p{margin:0}
+.card .go{margin-top:auto;color:var(--brand2);font-weight:600}
+.cmp{max-width:1240px}
+.cmp td:first-child{font-weight:600}
+.y{color:var(--ok);font-weight:700}
+h2.sec{margin-bottom:12px}
+@media(max-width:720px){.flow{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head><body>
+<section class="band hero">
+<h1>DataWiz: five ways to drive one migration agent</h1>
+<p>Each prototype runs the same sample migration (Brightline Logistics, 7 legacy files, 6,489 records, 7 Oracle HCM business objects) and covers every stage end to end. Each one opens mid-run at pre-verification. Click through the gates to reach the upload and results.</p>
+<div class="flow"><div><b>Ingest</b>any format</div><div><b>Discover</b>keys and joins</div><div><b>Pre-verify</b>errors, warnings</div><div class="g"><b>Fix</b>approval gate</div><div class="g"><b>Map</b>approval gate</div><div><b>Transform</b>.dat + zip</div><div class="g"><b>Upload</b>approval gate</div><div><b>Results</b>drill-down</div></div>
+</section>
+<section class="band"><div class="cards">
+<a class="card panel" href="p1-wizard.html"><div class="pic"><svg viewBox="0 0 300 120"><rect x="10" y="10" width="70" height="100" rx="6" fill="var(--bg)"/><g fill="var(--brand)"><circle cx="24" cy="26" r="6"/><circle cx="24" cy="46" r="6"/><circle cx="24" cy="66" r="6" opacity=".35"/><circle cx="24" cy="86" r="6" opacity=".35"/></g><g fill="var(--line)"><rect x="36" y="23" width="34" height="6" rx="3"/><rect x="36" y="43" width="30" height="6" rx="3"/><rect x="36" y="63" width="36" height="6" rx="3"/><rect x="36" y="83" width="28" height="6" rx="3"/><rect x="92" y="18" width="140" height="10" rx="3"/><rect x="92" y="38" width="196" height="16" rx="4"/><rect x="92" y="60" width="196" height="16" rx="4"/></g><rect x="226" y="90" width="62" height="18" rx="5" fill="var(--ok)"/></svg></div>
+<h2>1 · Guided wizard</h2><p>A numbered stepper. One stage per screen, Back and Approve buttons at the bottom, approvals stamped on the steps.</p><p class="small mut">Best for consultants new to the tool, and for audited, repeatable runs.</p><span class="go">Open prototype →</span></a>
+<a class="card panel" href="p2-copilot.html"><div class="pic"><svg viewBox="0 0 300 120"><rect x="14" y="12" width="20" height="20" rx="5" fill="var(--brand)"/><rect x="42" y="12" width="170" height="44" rx="8" fill="var(--bg)"/><rect x="52" y="22" width="120" height="6" rx="3" fill="var(--line)"/><rect x="52" y="34" width="150" height="14" rx="3" fill="var(--errbg)"/><rect x="150" y="66" width="120" height="18" rx="9" fill="var(--brand)"/><rect x="42" y="94" width="70" height="16" rx="8" fill="none" stroke="var(--brand2)"/><rect x="118" y="94" width="80" height="16" rx="8" fill="var(--ok)"/></svg></div>
+<h2>2 · Conversational copilot</h2><p>Chat with the agent. Each stage arrives as a live card in the conversation, with suggested replies and a rail that tracks run state and approvals.</p><p class="small mut">Best for experts who want to ask "why" and steer in plain language.</p><span class="go">Open prototype →</span></a>
+<a class="card panel" href="p3-command-center.html"><div class="pic"><svg viewBox="0 0 300 120"><g fill="var(--bg)"><rect x="10" y="10" width="62" height="24" rx="4"/><rect x="78" y="10" width="62" height="24" rx="4"/><rect x="146" y="10" width="62" height="24" rx="4"/></g><g><rect x="10" y="42" width="190" height="68" rx="6" fill="var(--bg)"/><g fill="var(--ok)"><rect x="60" y="50" width="22" height="8" rx="4"/><rect x="60" y="66" width="22" height="8" rx="4"/><rect x="60" y="82" width="22" height="8" rx="4"/></g><g fill="var(--err)"><rect x="90" y="66" width="16" height="8" rx="4"/></g><g fill="var(--brand)"><rect x="120" y="50" width="60" height="6" rx="3"/><rect x="120" y="66" width="34" height="6" rx="3"/></g><rect x="208" y="42" width="82" height="68" rx="6" fill="var(--bg)"/></g></svg></div>
+<h2>3 · Command center</h2><p>One matrix: business objects as rows, stages as columns. A "next approval" bar, an inspector panel and an audit log.</p><p class="small mut">Best for large programs with many objects and waves.</p><span class="go">Open prototype →</span></a>
+<a class="card panel" href="p4-lineage.html"><div class="pic"><svg viewBox="0 0 300 120"><g fill="var(--bg)" stroke="var(--line)"><rect x="10" y="14" width="56" height="20" rx="5"/><rect x="10" y="50" width="56" height="20" rx="5"/><rect x="10" y="86" width="56" height="20" rx="5"/><rect x="120" y="30" width="56" height="20" rx="5"/><rect x="120" y="72" width="56" height="20" rx="5"/><rect x="232" y="50" width="56" height="20" rx="5" stroke="var(--brand)" stroke-width="2"/></g><g fill="none" stroke="var(--brand2)"><path d="M66 24C93 24 93 40 120 40"/><path d="M66 60C93 60 93 82 120 82"/><path d="M66 96C150 96 200 60 232 60"/></g><path d="M176 40C204 40 204 60 232 60M176 82C204 82 204 60 232 60" fill="none" stroke="var(--mut)" stroke-dasharray="4 3"/><circle cx="286" cy="50" r="7" fill="var(--err)"/></svg></div>
+<h2>4 · Lineage canvas</h2><p>A graph from legacy files to Oracle objects in load-order waves. Nodes carry issue badges, progress and results; an inspector opens on click.</p><p class="small mut">Best when the files are many and how they relate is the hard part.</p><span class="go">Open prototype →</span></a>
+<a class="card panel" href="p5-workbench.html"><div class="pic"><svg viewBox="0 0 300 120"><rect x="10" y="10" width="44" height="100" rx="4" fill="var(--bg)"/><g fill="var(--bg)" stroke="var(--line)"><rect x="60" y="10" width="170" height="70" rx="4"/></g><g fill="var(--line)"><rect x="66" y="18" width="158" height="6"/><rect x="66" y="32" width="158" height="6"/><rect x="66" y="46" width="158" height="6"/><rect x="66" y="60" width="158" height="6"/></g><rect x="110" y="30" width="34" height="10" fill="var(--errbg)" stroke="var(--err)"/><rect x="160" y="44" width="34" height="10" fill="var(--warnbg)" stroke="var(--warn)"/><rect x="236" y="10" width="54" height="70" rx="4" fill="var(--bg)"/><rect x="60" y="86" width="230" height="24" rx="4" fill="var(--bg)"/></svg></div>
+<h2>5 · Data workbench</h2><p>A spreadsheet of the legacy rows with failing cells highlighted, edits in place, a cell inspector, and tabs for mapping, HDL, upload and results.</p><p class="small mut">Best for data stewards fixing many rows by hand.</p><span class="go">Open prototype →</span></a>
+<div class="card panel"><h2>What every prototype covers</h2><ul class="small" style="margin:0;padding-left:18px;line-height:1.8"><li>Folder of mixed-format files, profiling, relationships</li><li>Detection of the Oracle business objects in scope</li><li>Pre-verification: errors, warnings, info, recommended fix</li><li>Fix: automatic, manual (inline or download and re-upload) or ignore</li><li>Approval gates recorded in the audit log</li><li>Editable auto-mapping with confidence and transformation rules</li><li>HDL .dat generation with preview</li><li>Upload and submit with a progress bar and records left per object</li><li>Success and error counts linked to records with Oracle messages</li><li>Customer switcher showing isolated, separately encrypted workspaces</li></ul></div>
+</div></section>
+<section class="band" style="padding-top:0"><h2 class="sec">How they compare</h2><div class="scroll cmp"><table class="stack"><thead><tr><th>Concern</th><th>1 Wizard</th><th>2 Copilot</th><th>3 Command center</th><th>4 Lineage</th><th>5 Workbench</th></tr></thead><tbody>
+<tr><td data-l="Concern">Learning curve</td><td data-l="Wizard" class="y">Lowest</td><td data-l="Copilot">Low</td><td data-l="Command">Medium</td><td data-l="Lineage">Medium</td><td data-l="Workbench">Medium</td></tr>
+<tr><td data-l="Concern">Many objects at once</td><td data-l="Wizard">Weak</td><td data-l="Copilot">Weak</td><td data-l="Command" class="y">Best</td><td data-l="Lineage">Good</td><td data-l="Workbench">Fair</td></tr>
+<tr><td data-l="Concern">Seeing file relationships</td><td data-l="Wizard">Table</td><td data-l="Copilot">Table</td><td data-l="Command">Table</td><td data-l="Lineage" class="y">Best</td><td data-l="Workbench">Weak</td></tr>
+<tr><td data-l="Concern">Fixing rows by hand</td><td data-l="Wizard">Dialog</td><td data-l="Copilot">Dialog</td><td data-l="Command">Dialog</td><td data-l="Lineage">Dialog</td><td data-l="Workbench" class="y">In place</td></tr>
+<tr><td data-l="Concern">Explaining the agent's reasoning</td><td data-l="Wizard">Fair</td><td data-l="Copilot" class="y">Best</td><td data-l="Command">Fair</td><td data-l="Lineage">Good</td><td data-l="Workbench">Fair</td></tr>
+<tr><td data-l="Concern">Build effort</td><td data-l="Wizard" class="y">Low</td><td data-l="Copilot">Medium</td><td data-l="Command">Medium</td><td data-l="Lineage">High</td><td data-l="Workbench">High</td></tr>
+</tbody></table></div>
+<p class="small" style="max-width:80ch;margin-top:14px"><b>Suggestion:</b> use the Command center (3) as the main screen, with the Copilot (2) as a side panel for questions, and open the Workbench (5) grid when a finding needs row-level edits. The shared components (issue cards, mapping table, progress, results) are the same in all five, so they can be combined.</p>
+<p class="sample">All names, figures and Oracle messages here are sample data.</p></section>
+</body></html>

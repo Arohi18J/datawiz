@@ -1,0 +1,12 @@
+{
+  "name": "@datawiz/store-mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "datawiz-store-mcp": "src/server.js"
+  },
+  "dependencies": {
+    "@datawiz/core": "0.1.0",
+    "@datawiz/hdl": "0.1.0"
+  }
+}

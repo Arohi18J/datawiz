@@ -1,0 +1,2587 @@
+{
+  "_about": "DataWiz HDL catalog v1 (core HR, history, contacts, payroll entries, absences). Attribute names follow Oracle HCM Data Loader business objects. Objects marked \"verified\": false have not yet been loaded into a pod. Verify against the target pod's business-object definitions (HCM Data Loader > View Business Objects) before production use; the pod is the source of truth.",
+  "_types": "key | text | date | number | lookup | email | percent | flag",
+  "_renamed": {
+    "BankBranch.BranchNumber": "BankBranch.BankBranchNumber",
+    "BankBranch.EFTSwiftCode": "BankBranch.EftSwiftCode"
+  },
+  "_removed": [
+    "Bank.BankNameAlt",
+    "Bank.Description",
+    "Bank.TaxpayerIdNumber",
+    "BankBranch.Description"
+  ],
+  "objects": {
+    "Location": {
+      "file": "Location.dat",
+      "wave": 1,
+      "start_date": "Location.EffectiveStartDate",
+      "country_rules": {
+        "US": {
+          "required": "Location.Region2",
+          "label": "State (two-letter code, for example MA)"
+        }
+      },
+      "key": [
+        "Location.LocationCode"
+      ],
+      "attributes": [
+        {
+          "path": "Location.LocationCode",
+          "type": "key",
+          "required": true,
+          "max": 60,
+          "aliases": [
+            "loccode",
+            "locationcode",
+            "location",
+            "loc",
+            "siteid",
+            "site"
+          ]
+        },
+        {
+          "path": "Location.LocationName",
+          "type": "text",
+          "required": true,
+          "max": 240,
+          "aliases": [
+            "locationname",
+            "locname",
+            "name",
+            "descr",
+            "description",
+            "sitename"
+          ]
+        },
+        {
+          "path": "Location.SetCode",
+          "type": "text",
+          "required": true,
+          "default": "COMMON",
+          "aliases": [
+            "setcode",
+            "setid"
+          ]
+        },
+        {
+          "path": "Location.EffectiveStartDate",
+          "type": "date",
+          "required": true,
+          "default": "1951/01/01",
+          "aliases": [
+            "effdt",
+            "effectivedate",
+            "startdate",
+            "effectivestartdate"
+          ]
+        },
+        {
+          "path": "Location.ActiveStatus",
+          "type": "lookup",
+          "lookup": "ACTIVE_STATUS",
+          "default": "A",
+          "aliases": [
+            "status",
+            "activestatus",
+            "effstatus"
+          ]
+        },
+        {
+          "path": "Location.AddressLine1",
+          "type": "text",
+          "required": true,
+          "max": 240,
+          "aliases": [
+            "address",
+            "address1",
+            "addressline1",
+            "street",
+            "addr1"
+          ]
+        },
+        {
+          "path": "Location.TownOrCity",
+          "type": "text",
+          "required": true,
+          "max": 60,
+          "aliases": [
+            "city",
+            "town",
+            "townorcity"
+          ]
+        },
+        {
+          "path": "Location.Region1",
+          "type": "text",
+          "max": 120,
+          "aliases": [
+            "region",
+            "region1",
+            "county"
+          ]
+        },
+        {
+          "path": "Location.Region2",
+          "type": "text",
+          "max": 120,
+          "aliases": [
+            "state",
+            "statecode",
+            "st",
+            "province",
+            "region2"
+          ]
+        },
+        {
+          "path": "Location.Country",
+          "type": "lookup",
+          "lookup": "COUNTRY",
+          "required": true,
+          "aliases": [
+            "country",
+            "countrycode",
+            "ctry"
+          ]
+        },
+        {
+          "path": "Location.PostalCode",
+          "type": "text",
+          "max": 30,
+          "aliases": [
+            "postal",
+            "postalcode",
+            "zip",
+            "zipcode",
+            "postcode"
+          ]
+        }
+      ]
+    },
+    "Grade": {
+      "file": "Grade.dat",
+      "wave": 1,
+      "start_date": "Grade.EffectiveStartDate",
+      "key": [
+        "Grade.GradeCode"
+      ],
+      "attributes": [
+        {
+          "path": "Grade.GradeCode",
+          "type": "key",
+          "required": true,
+          "max": 30,
+          "aliases": [
+            "gradecd",
+            "gradecode",
+            "grade",
+            "grd"
+          ]
+        },
+        {
+          "path": "Grade.GradeName",
+          "type": "text",
+          "required": true,
+          "max": 240,
+          "aliases": [
+            "gradenm",
+            "gradename",
+            "name",
+            "descr",
+            "description"
+          ]
+        },
+        {
+          "path": "Grade.SetCode",
+          "type": "text",
+          "required": true,
+          "default": "COMMON",
+          "aliases": [
+            "setcode",
+            "setid"
+          ]
+        },
+        {
+          "path": "Grade.EffectiveStartDate",
+          "type": "date",
+          "required": true,
+          "default": "1951/01/01",
+          "aliases": [
+            "effdt",
+            "effectivedate",
+            "startdate",
+            "effectivestartdate"
+          ]
+        },
+        {
+          "path": "Grade.ActiveStatus",
+          "type": "lookup",
+          "lookup": "ACTIVE_STATUS",
+          "default": "A",
+          "aliases": [
+            "status",
+            "activestatus"
+          ]
+        }
+      ]
+    },
+    "Job": {
+      "file": "Job.dat",
+      "wave": 2,
+      "start_date": "Job.EffectiveStartDate",
+      "key": [
+        "Job.JobCode"
+      ],
+      "attributes": [
+        {
+          "path": "Job.JobCode",
+          "type": "key",
+          "required": true,
+          "max": 30,
+          "aliases": [
+            "jobcode",
+            "jobcd",
+            "job",
+            "jobid"
+          ]
+        },
+        {
+          "path": "Job.Name",
+          "type": "text",
+          "required": true,
+          "max": 240,
+          "aliases": [
+            "descr",
+            "description",
+            "jobtitle",
+            "title",
+            "jobname",
+            "name"
+          ]
+        },
+        {
+          "path": "Job.SetCode",
+          "type": "text",
+          "required": true,
+          "default": "COMMON",
+          "aliases": [
+            "setcode",
+            "setid"
+          ]
+        },
+        {
+          "path": "Job.EffectiveStartDate",
+          "type": "date",
+          "required": true,
+          "default": "1951/01/01",
+          "aliases": [
+            "effdt",
+            "effectivedate",
+            "startdate",
+            "effectivestartdate"
+          ]
+        },
+        {
+          "path": "Job.ActiveStatus",
+          "type": "lookup",
+          "lookup": "ACTIVE_STATUS",
+          "default": "A",
+          "aliases": [
+            "status",
+            "activestatus",
+            "effstatus"
+          ]
+        },
+        {
+          "path": "Job.JobFamilyName",
+          "type": "text",
+          "max": 240,
+          "aliases": [
+            "jobfamily",
+            "family",
+            "jobfunction"
+          ]
+        },
+        {
+          "path": "ValidGrade.GradeCode",
+          "type": "key",
+          "ref": {
+            "object": "Grade",
+            "attribute": "Grade.GradeCode"
+          },
+          "aliases": [
+            "grade",
+            "gradecode",
+            "gradecd",
+            "validgrade"
+          ]
+        },
+        {
+          "path": "ValidGrade.GradeSetCode",
+          "type": "text",
+          "default": "COMMON",
+          "aliases": [
+            "gradeset",
+            "gradesetcode",
+            "gradesetid"
+          ]
+        }
+      ]
+    },
+    "Department": {
+      "file": "Organization.dat",
+      "wave": 2,
+      "start_date": "Organization.EffectiveStartDate",
+      "hdl_object": "Organization",
+      "key": [
+        "Organization.SourceSystemId"
+      ],
+      "hierarchy": {
+        "child": "Organization.SourceSystemId",
+        "parent": "Organization.ParentDepartment"
+      },
+      "attributes": [
+        {
+          "path": "Organization.SourceSystemId",
+          "type": "key",
+          "required": true,
+          "max": 60,
+          "aliases": [
+            "deptid",
+            "departmentid",
+            "dept",
+            "deptcode",
+            "orgid",
+            "departmentcode"
+          ]
+        },
+        {
+          "path": "Organization.Name",
+          "type": "text",
+          "required": true,
+          "max": 240,
+          "aliases": [
+            "name",
+            "deptname",
+            "departmentname",
+            "descr",
+            "description"
+          ]
+        },
+        {
+          "path": "Organization.EffectiveStartDate",
+          "type": "date",
+          "required": true,
+          "default": "1951/01/01",
+          "aliases": [
+            "effdt",
+            "effectivedate",
+            "startdate"
+          ]
+        },
+        {
+          "path": "Organization.ClassificationCode",
+          "type": "lookup",
+          "lookup": "ORG_CLASSIFICATION",
+          "required": true,
+          "default": "DEPARTMENT",
+          "aliases": [
+            "classification",
+            "orgtype"
+          ]
+        },
+        {
+          "path": "Organization.SetCode",
+          "type": "text",
+          "default": "COMMON",
+          "aliases": [
+            "setcode",
+            "setid"
+          ]
+        },
+        {
+          "path": "Organization.LocationCode",
+          "type": "key",
+          "ref": {
+            "object": "Location",
+            "attribute": "Location.LocationCode"
+          },
+          "aliases": [
+            "location",
+            "loccode",
+            "locationcode"
+          ]
+        },
+        {
+          "path": "Organization.ParentDepartment",
+          "type": "key",
+          "ref": {
+            "object": "Department",
+            "attribute": "Organization.SourceSystemId"
+          },
+          "aliases": [
+            "parentdept",
+            "parent",
+            "parentdepartment",
+            "parentorg",
+            "reportsto"
+          ]
+        }
+      ]
+    },
+    "Worker": {
+      "file": "Worker.dat",
+      "wave": 3,
+      "start_date": "Worker.StartDate",
+      "key": [
+        "Worker.PersonNumber"
+      ],
+      "date_order": [
+        [
+          "Worker.DateOfBirth",
+          "Worker.StartDate",
+          "Date of birth must be before the hire date"
+        ],
+        [
+          "Worker.StartDate",
+          "WorkRelationship.ActualTerminationDate",
+          "Termination date must be after the hire date"
+        ]
+      ],
+      "history": {
+        "group": "Worker.PersonNumber",
+        "date": "Assignment.EffectiveStartDate",
+        "action": "Assignment.ActionCode"
+      },
+      "unique": [
+        [
+          "Worker.PersonNumber",
+          "Assignment.EffectiveStartDate"
+        ]
+      ],
+      "attributes": [
+        {
+          "path": "Worker.PersonNumber",
+          "type": "key",
+          "required": true,
+          "max": 30,
+          "aliases": [
+            "emplid",
+            "employeeid",
+            "empid",
+            "employeenumber",
+            "personnumber",
+            "empno",
+            "personid",
+            "workerid",
+            "workernumber",
+            "workerno"
+          ]
+        },
+        {
+          "path": "Worker.DateOfBirth",
+          "type": "date",
+          "aliases": [
+            "birthdate",
+            "dob",
+            "dateofbirth",
+            "birthdt"
+          ],
+          "pii": "dob"
+        },
+        {
+          "path": "Worker.StartDate",
+          "type": "date",
+          "required": true,
+          "aliases": [
+            "hiredt",
+            "hiredate",
+            "startdate",
+            "datehired",
+            "origHireDate",
+            "doj",
+            "dateofjoining"
+          ]
+        },
+        {
+          "path": "PersonName.FirstName",
+          "type": "text",
+          "max": 150,
+          "aliases": [
+            "firstnm",
+            "firstname",
+            "givenname",
+            "fname",
+            "first"
+          ],
+          "pii": "name"
+        },
+        {
+          "path": "PersonName.LastName",
+          "type": "text",
+          "required": true,
+          "max": 150,
+          "aliases": [
+            "lastnm",
+            "lastname",
+            "surname",
+            "familyname",
+            "lname",
+            "last"
+          ],
+          "pii": "name"
+        },
+        {
+          "path": "PersonName.MiddleNames",
+          "type": "text",
+          "max": 80,
+          "aliases": [
+            "middlenm",
+            "middlename",
+            "middlenames"
+          ],
+          "pii": "name"
+        },
+        {
+          "path": "PersonName.LegislationCode",
+          "type": "lookup",
+          "lookup": "LEGISLATION",
+          "required": true,
+          "derive": "from Location.Country of the assignment",
+          "derive_fn": "legislation_from_location:Assignment.LocationCode",
+          "aliases": [
+            "legislation",
+            "legislationcode"
+          ]
+        },
+        {
+          "path": "PersonLegislativeData.Sex",
+          "type": "lookup",
+          "lookup": "SEX",
+          "aliases": [
+            "sex",
+            "gender"
+          ]
+        },
+        {
+          "path": "PersonLegislativeData.MaritalStatus",
+          "type": "lookup",
+          "lookup": "MAR_STATUS",
+          "aliases": [
+            "maritalstatus",
+            "marstatus",
+            "marital"
+          ]
+        },
+        {
+          "path": "PersonEmail.EmailAddress",
+          "type": "email",
+          "max": 240,
+          "aliases": [
+            "emailaddr",
+            "email",
+            "emailaddress",
+            "workemail",
+            "mail"
+          ],
+          "pii": "email"
+        },
+        {
+          "path": "PersonNationalIdentifier.NationalIdentifierNumber",
+          "type": "text",
+          "max": 30,
+          "aliases": [
+            "nationalid",
+            "ssn",
+            "nid",
+            "nationalidentifier",
+            "socialsecurity",
+            "taxid"
+          ],
+          "pii": "national_id"
+        },
+        {
+          "path": "WorkRelationship.LegalEmployerName",
+          "type": "text",
+          "required": true,
+          "max": 240,
+          "aliases": [
+            "legalemployer",
+            "company",
+            "employer",
+            "legalentity"
+          ]
+        },
+        {
+          "path": "WorkRelationship.WorkerType",
+          "type": "lookup",
+          "lookup": "WORKER_TYPE",
+          "required": true,
+          "default": "E",
+          "aliases": [
+            "workertype",
+            "emptype",
+            "persontype"
+          ]
+        },
+        {
+          "path": "Assignment.AssignmentNumber",
+          "type": "key",
+          "required": true,
+          "derive": "E + PersonNumber",
+          "derive_fn": "assignment_number:Worker.PersonNumber",
+          "aliases": [
+            "assignmentnumber",
+            "asgno",
+            "assignmentno"
+          ]
+        },
+        {
+          "path": "Assignment.BusinessUnitShortCode",
+          "type": "text",
+          "required": true,
+          "aliases": [
+            "businessunit",
+            "bu",
+            "busunit"
+          ]
+        },
+        {
+          "path": "Assignment.JobCode",
+          "type": "key",
+          "ref": {
+            "object": "Job",
+            "attribute": "Job.JobCode"
+          },
+          "aliases": [
+            "jobcode",
+            "jobcd",
+            "job"
+          ]
+        },
+        {
+          "path": "Assignment.DepartmentName",
+          "type": "key",
+          "ref": {
+            "object": "Department",
+            "attribute": "Organization.SourceSystemId"
+          },
+          "aliases": [
+            "deptid",
+            "department",
+            "dept",
+            "departmentid"
+          ]
+        },
+        {
+          "path": "Assignment.LocationCode",
+          "type": "key",
+          "ref": {
+            "object": "Location",
+            "attribute": "Location.LocationCode"
+          },
+          "aliases": [
+            "location",
+            "loccode",
+            "locationcode",
+            "worklocation"
+          ]
+        },
+        {
+          "path": "Assignment.GradeCode",
+          "type": "key",
+          "ref": {
+            "object": "Grade",
+            "attribute": "Grade.GradeCode"
+          },
+          "aliases": [
+            "grade",
+            "gradecode"
+          ]
+        },
+        {
+          "path": "AssignmentSupervisor.ManagerPersonNumber",
+          "type": "key",
+          "ref": {
+            "object": "Worker",
+            "attribute": "Worker.PersonNumber"
+          },
+          "aliases": [
+            "mgrid",
+            "managerid",
+            "supervisorid",
+            "manager",
+            "supervisor",
+            "reportsto"
+          ]
+        },
+        {
+          "path": "Assignment.EffectiveStartDate",
+          "type": "date",
+          "aliases": [
+            "effdt",
+            "effectivedate",
+            "asgeffdt",
+            "changedate",
+            "actiondate",
+            "effectivestartdate"
+          ]
+        },
+        {
+          "path": "Assignment.ActionCode",
+          "type": "lookup",
+          "lookup": "ASSIGNMENT_ACTION",
+          "aliases": [
+            "action",
+            "actioncode",
+            "actn"
+          ]
+        },
+        {
+          "path": "Assignment.ReasonCode",
+          "type": "text",
+          "aliases": [
+            "actionreason",
+            "reason",
+            "reasoncode",
+            "actnreason"
+          ]
+        },
+        {
+          "path": "Assignment.PositionCode",
+          "type": "key",
+          "ref": {
+            "object": "Position",
+            "attribute": "Position.PositionCode"
+          },
+          "aliases": [
+            "position",
+            "positioncode",
+            "positionnbr",
+            "posn",
+            "positionid"
+          ]
+        },
+        {
+          "path": "Assignment.AssignmentCategory",
+          "type": "text",
+          "aliases": [
+            "emplclass",
+            "assignmentcategory",
+            "category",
+            "empcategory"
+          ]
+        },
+        {
+          "path": "Assignment.FullPartTime",
+          "type": "lookup",
+          "lookup": "FULL_PART_TIME",
+          "aliases": [
+            "fullparttime",
+            "fullpart",
+            "ftpt"
+          ]
+        },
+        {
+          "path": "Assignment.NormalHours",
+          "type": "number",
+          "aliases": [
+            "stdhours",
+            "standardhours",
+            "normalhours",
+            "workinghours"
+          ]
+        },
+        {
+          "path": "Assignment.Frequency",
+          "type": "text",
+          "aliases": [
+            "stdhrsfrequency",
+            "hoursfrequency",
+            "workfrequency"
+          ]
+        },
+        {
+          "path": "WorkRelationship.ActualTerminationDate",
+          "type": "date",
+          "aliases": [
+            "terminationdate",
+            "termdate",
+            "terminationdt",
+            "actualterminationdate",
+            "separationdate",
+            "lastday"
+          ]
+        }
+      ]
+    },
+    "Salary": {
+      "file": "Salary.dat",
+      "wave": 4,
+      "parent": {
+        "object": "Worker",
+        "via": "Salary.AssignmentNumber",
+        "parent_date": "Worker.StartDate",
+        "child_date": "Salary.DateFrom"
+      },
+      "unique": [
+        [
+          "Salary.AssignmentNumber",
+          "Salary.DateFrom"
+        ]
+      ],
+      "attributes": [
+        {
+          "path": "Salary.AssignmentNumber",
+          "type": "key",
+          "required": true,
+          "ref": {
+            "object": "Worker",
+            "attribute": "Worker.PersonNumber"
+          },
+          "aliases": [
+            "emplid",
+            "employeeid",
+            "empid",
+            "assignmentnumber",
+            "personnumber"
+          ]
+        },
+        {
+          "path": "Salary.DateFrom",
+          "type": "date",
+          "required": true,
+          "aliases": [
+            "effdt",
+            "effectivedate",
+            "datefrom",
+            "startdate",
+            "changedate"
+          ]
+        },
+        {
+          "path": "Salary.SalaryAmount",
+          "type": "number",
+          "required": true,
+          "aliases": [
+            "annualrt",
+            "annualrate",
+            "salary",
+            "salaryamount",
+            "amount",
+            "basesalary",
+            "comprate"
+          ],
+          "pii": "salary"
+        },
+        {
+          "path": "Salary.CurrencyCode",
+          "type": "lookup",
+          "lookup": "CURRENCY",
+          "required": true,
+          "aliases": [
+            "currency",
+            "currencycd",
+            "currencycode",
+            "curr"
+          ]
+        },
+        {
+          "path": "Salary.SalaryBasisName",
+          "type": "text",
+          "required": true,
+          "aliases": [
+            "salarybasis",
+            "paybasis",
+            "frequency"
+          ]
+        },
+        {
+          "path": "Salary.ActionReasonCode",
+          "type": "lookup",
+          "lookup": "SALARY_REASON",
+          "aliases": [
+            "reason",
+            "actionreason",
+            "reasoncode"
+          ]
+        }
+      ]
+    },
+    "PersonalPaymentMethod": {
+      "file": "PersonalPaymentMethod.dat",
+      "wave": 4,
+      "parent": {
+        "object": "Worker",
+        "via": "PersonalPaymentMethod.AssignmentNumber"
+      },
+      "percent_total": {
+        "group_by": "PersonalPaymentMethod.AssignmentNumber",
+        "value": "PersonalPaymentMethod.Percentage",
+        "total": 100
+      },
+      "attributes": [
+        {
+          "path": "PersonalPaymentMethod.AssignmentNumber",
+          "type": "key",
+          "required": true,
+          "ref": {
+            "object": "Worker",
+            "attribute": "Worker.PersonNumber"
+          },
+          "aliases": [
+            "emplid",
+            "employeeid",
+            "empid",
+            "assignmentnumber"
+          ]
+        },
+        {
+          "path": "PersonalPaymentMethod.Priority",
+          "type": "number",
+          "aliases": [
+            "seq",
+            "priority",
+            "sequence",
+            "order"
+          ]
+        },
+        {
+          "path": "PersonalPaymentMethod.Percentage",
+          "type": "percent",
+          "aliases": [
+            "pct",
+            "percent",
+            "percentage",
+            "split"
+          ]
+        },
+        {
+          "path": "PersonalPaymentMethod.OrganizationPaymentMethodCode",
+          "type": "text",
+          "required": true,
+          "aliases": [
+            "paymethod",
+            "paymentmethod",
+            "orgpaymethod"
+          ]
+        },
+        {
+          "path": "PersonalPaymentMethod.BankName",
+          "type": "text",
+          "aliases": [
+            "bank",
+            "bankname"
+          ]
+        },
+        {
+          "path": "ExternalBankAccount.Iban",
+          "type": "text",
+          "max": 50,
+          "aliases": [
+            "iban"
+          ],
+          "pii": "bank_account"
+        },
+        {
+          "path": "ExternalBankAccount.AccountNumber",
+          "type": "text",
+          "max": 100,
+          "aliases": [
+            "accountnumber",
+            "acctno",
+            "accountno",
+            "bankaccount"
+          ],
+          "pii": "bank_account"
+        },
+        {
+          "path": "ExternalBankAccount.AccountHolderName",
+          "type": "text",
+          "max": 240,
+          "aliases": [
+            "holder",
+            "accountholder",
+            "holdername",
+            "accountname"
+          ],
+          "pii": "name"
+        },
+        {
+          "path": "PersonalPaymentMethod.BankBranchName",
+          "type": "text",
+          "aliases": [
+            "branch",
+            "branchname",
+            "bankbranch"
+          ]
+        },
+        {
+          "path": "PersonalPaymentMethod.BankBranchNumber",
+          "type": "text",
+          "pii": "bank_account",
+          "aliases": [
+            "branchnumber",
+            "sortcode",
+            "routing",
+            "routingnumber",
+            "ifsc",
+            "transitnumber"
+          ]
+        },
+        {
+          "path": "PersonalPaymentMethod.BankCountryCode",
+          "type": "lookup",
+          "lookup": "COUNTRY",
+          "aliases": [
+            "bankcountry",
+            "bankcountrycode"
+          ]
+        }
+      ]
+    },
+    "JobFamily": {
+      "file": "JobFamily.dat",
+      "wave": 1,
+      "start_date": "JobFamily.EffectiveStartDate",
+      "verified": false,
+      "key": [
+        "JobFamily.JobFamilyCode"
+      ],
+      "attributes": [
+        {
+          "path": "JobFamily.JobFamilyCode",
+          "type": "key",
+          "required": true,
+          "max": 240,
+          "aliases": [
+            "jobfamilycode",
+            "jobfamilyid",
+            "familycode",
+            "jobfamily",
+            "jobfunctioncode"
+          ]
+        },
+        {
+          "path": "JobFamily.JobFamilyName",
+          "type": "text",
+          "required": true,
+          "max": 240,
+          "aliases": [
+            "jobfamilyname",
+            "familyname",
+            "descr",
+            "description",
+            "name"
+          ]
+        },
+        {
+          "path": "JobFamily.EffectiveStartDate",
+          "type": "date",
+          "required": true,
+          "default": "1951/01/01",
+          "aliases": [
+            "effdt",
+            "effectivedate",
+            "startdate",
+            "effectivestartdate"
+          ]
+        },
+        {
+          "path": "JobFamily.ActiveStatus",
+          "type": "lookup",
+          "lookup": "ACTIVE_STATUS",
+          "default": "A",
+          "aliases": [
+            "status",
+            "activestatus",
+            "effstatus"
+          ]
+        }
+      ]
+    },
+    "Position": {
+      "file": "Position.dat",
+      "wave": 2,
+      "start_date": "Position.EffectiveStartDate",
+      "verified": false,
+      "key": [
+        "Position.PositionCode"
+      ],
+      "attributes": [
+        {
+          "path": "Position.PositionCode",
+          "type": "key",
+          "required": true,
+          "max": 30,
+          "aliases": [
+            "positioncode",
+            "positionnbr",
+            "position",
+            "posn",
+            "positionid",
+            "posnbr"
+          ]
+        },
+        {
+          "path": "Position.Name",
+          "type": "text",
+          "required": true,
+          "max": 240,
+          "aliases": [
+            "descr",
+            "description",
+            "positionname",
+            "positiontitle",
+            "title",
+            "name"
+          ]
+        },
+        {
+          "path": "Position.BusinessUnitName",
+          "type": "text",
+          "required": true,
+          "aliases": [
+            "businessunit",
+            "bu",
+            "busunit",
+            "businessunitname"
+          ]
+        },
+        {
+          "path": "Position.EffectiveStartDate",
+          "type": "date",
+          "required": true,
+          "default": "1951/01/01",
+          "aliases": [
+            "effdt",
+            "effectivedate",
+            "startdate",
+            "effectivestartdate"
+          ]
+        },
+        {
+          "path": "Position.ActiveStatus",
+          "type": "lookup",
+          "lookup": "ACTIVE_STATUS",
+          "default": "A",
+          "aliases": [
+            "status",
+            "activestatus",
+            "effstatus"
+          ]
+        },
+        {
+          "path": "Position.JobCode",
+          "type": "key",
+          "required": true,
+          "ref": {
+            "object": "Job",
+            "attribute": "Job.JobCode"
+          },
+          "aliases": [
+            "jobcode",
+            "jobcd",
+            "job"
+          ]
+        },
+        {
+          "path": "Position.JobSetCode",
+          "type": "text",
+          "default": "COMMON",
+          "aliases": [
+            "jobsetcode",
+            "jobsetid"
+          ]
+        },
+        {
+          "path": "Position.DepartmentName",
+          "type": "key",
+          "required": true,
+          "ref": {
+            "object": "Department",
+            "attribute": "Organization.SourceSystemId"
+          },
+          "aliases": [
+            "deptid",
+            "department",
+            "dept",
+            "departmentid"
+          ]
+        },
+        {
+          "path": "Position.LocationCode",
+          "type": "key",
+          "ref": {
+            "object": "Location",
+            "attribute": "Location.LocationCode"
+          },
+          "aliases": [
+            "location",
+            "locationcode",
+            "loccode"
+          ]
+        },
+        {
+          "path": "Position.LocationSetCode",
+          "type": "text",
+          "default": "COMMON",
+          "aliases": [
+            "locationsetcode",
+            "locsetid"
+          ]
+        },
+        {
+          "path": "Position.RegularTemporary",
+          "type": "lookup",
+          "lookup": "REGULAR_TEMPORARY",
+          "default": "R",
+          "aliases": [
+            "regtemp",
+            "regulartemporary",
+            "regtmp"
+          ]
+        },
+        {
+          "path": "Position.FullPartTime",
+          "type": "lookup",
+          "lookup": "FULL_PART_TIME",
+          "default": "FULL_TIME",
+          "aliases": [
+            "fullparttime",
+            "fullpart",
+            "ftpt"
+          ]
+        },
+        {
+          "path": "Position.HiringStatus",
+          "type": "lookup",
+          "lookup": "HIRING_STATUS",
+          "default": "APPROVED",
+          "aliases": [
+            "hiringstatus",
+            "posnstatus"
+          ]
+        },
+        {
+          "path": "Position.PositionType",
+          "type": "lookup",
+          "lookup": "POSITION_TYPE",
+          "default": "SHARED",
+          "aliases": [
+            "positiontype",
+            "posntype"
+          ]
+        },
+        {
+          "path": "Position.FTE",
+          "type": "number",
+          "default": "1",
+          "aliases": [
+            "fte",
+            "stdfte"
+          ]
+        },
+        {
+          "path": "Position.HeadCount",
+          "type": "number",
+          "default": "1",
+          "aliases": [
+            "maxheadcount",
+            "headcount",
+            "maxhead",
+            "maxheadcnt"
+          ]
+        },
+        {
+          "path": "Position.EntryGradeCode",
+          "type": "key",
+          "ref": {
+            "object": "Grade",
+            "attribute": "Grade.GradeCode"
+          },
+          "aliases": [
+            "grade",
+            "gradecode",
+            "entrygrade",
+            "entrygradecode",
+            "grd"
+          ]
+        },
+        {
+          "path": "Position.EntryGradeSetCode",
+          "type": "text",
+          "default": "COMMON",
+          "aliases": [
+            "entrygradesetcode",
+            "gradesetcode",
+            "gradeset"
+          ]
+        },
+        {
+          "path": "Position.ProbationPeriod",
+          "type": "number",
+          "aliases": [
+            "probationperiod",
+            "probation"
+          ]
+        },
+        {
+          "path": "Position.ProbationPeriodUnitCd",
+          "type": "lookup",
+          "lookup": "TIME_UNIT",
+          "aliases": [
+            "probationperiodunitcd",
+            "probationunit",
+            "probationperiodunit"
+          ]
+        },
+        {
+          "path": "Position.StandardWorkingHours",
+          "type": "number",
+          "aliases": [
+            "standardworkinghours",
+            "stdhours",
+            "standardhours",
+            "workinghours"
+          ],
+          "unit_into": "Position.StandardWorkingFrequency"
+        },
+        {
+          "path": "Position.StandardWorkingFrequency",
+          "type": "lookup",
+          "lookup": "TIME_UNIT",
+          "aliases": [
+            "standardworkingfrequency",
+            "standardworkinghoursfrequency",
+            "stdhrsfrequency",
+            "hoursfrequency"
+          ]
+        }
+      ]
+    },
+    "PersonAddress": {
+      "file": "Worker.dat",
+      "wave": 3,
+      "verified": false,
+      "parent": {
+        "object": "Worker",
+        "via": "PersonAddress.PersonNumber",
+        "parent_date": "Worker.StartDate",
+        "child_date": "PersonAddress.EffectiveStartDate"
+      },
+      "history": {
+        "group": [
+          "PersonAddress.PersonNumber",
+          "PersonAddress.AddressType"
+        ],
+        "date": "PersonAddress.EffectiveStartDate"
+      },
+      "unique": [
+        [
+          "PersonAddress.PersonNumber",
+          "PersonAddress.AddressType",
+          "PersonAddress.EffectiveStartDate"
+        ]
+      ],
+      "attributes": [
+        {
+          "path": "PersonAddress.PersonNumber",
+          "type": "key",
+          "required": true,
+          "ref": {
+            "object": "Worker",
+            "attribute": "Worker.PersonNumber"
+          },
+          "aliases": [
+            "emplid",
+            "employeeid",
+            "empid",
+            "personnumber",
+            "employeenumber",
+            "empno",
+            "workerid"
+          ]
+        },
+        {
+          "path": "PersonAddress.AddressType",
+          "type": "lookup",
+          "lookup": "ADDRESS_TYPE",
+          "default": "HOME",
+          "aliases": [
+            "addresstype",
+            "addrtype"
+          ]
+        },
+        {
+          "path": "PersonAddress.EffectiveStartDate",
+          "type": "date",
+          "required": true,
+          "derive": "the worker's start date",
+          "derive_fn": "person_start:PersonAddress.PersonNumber",
+          "aliases": [
+            "effdt",
+            "effectivedate",
+            "startdate",
+            "effectivestartdate",
+            "datefrom"
+          ]
+        },
+        {
+          "path": "PersonAddress.AddressLine1",
+          "type": "text",
+          "required": true,
+          "max": 240,
+          "pii": "address",
+          "aliases": [
+            "address1",
+            "addressline1",
+            "addr1",
+            "street",
+            "address"
+          ]
+        },
+        {
+          "path": "PersonAddress.AddressLine2",
+          "type": "text",
+          "max": 240,
+          "pii": "address",
+          "aliases": [
+            "address2",
+            "addressline2",
+            "addr2"
+          ]
+        },
+        {
+          "path": "PersonAddress.TownOrCity",
+          "type": "text",
+          "max": 60,
+          "aliases": [
+            "city",
+            "town",
+            "townorcity"
+          ]
+        },
+        {
+          "path": "PersonAddress.Region1",
+          "type": "text",
+          "max": 120,
+          "aliases": [
+            "county",
+            "region1",
+            "district"
+          ]
+        },
+        {
+          "path": "PersonAddress.Region2",
+          "type": "text",
+          "max": 120,
+          "aliases": [
+            "state",
+            "region2",
+            "province"
+          ]
+        },
+        {
+          "path": "PersonAddress.PostalCode",
+          "type": "text",
+          "max": 30,
+          "pii": "address",
+          "aliases": [
+            "postal",
+            "postalcode",
+            "zip",
+            "zipcode",
+            "pincode",
+            "postcode"
+          ]
+        },
+        {
+          "path": "PersonAddress.Country",
+          "type": "lookup",
+          "lookup": "COUNTRY",
+          "required": true,
+          "aliases": [
+            "country",
+            "countrycode",
+            "ctry"
+          ]
+        }
+      ]
+    },
+    "PersonPhone": {
+      "file": "Worker.dat",
+      "wave": 3,
+      "verified": false,
+      "parent": {
+        "object": "Worker",
+        "via": "PersonPhone.PersonNumber"
+      },
+      "unique": [
+        [
+          "PersonPhone.PersonNumber",
+          "PersonPhone.PhoneType"
+        ]
+      ],
+      "attributes": [
+        {
+          "path": "PersonPhone.PersonNumber",
+          "type": "key",
+          "required": true,
+          "ref": {
+            "object": "Worker",
+            "attribute": "Worker.PersonNumber"
+          },
+          "aliases": [
+            "emplid",
+            "employeeid",
+            "empid",
+            "personnumber",
+            "employeenumber",
+            "empno",
+            "workerid"
+          ]
+        },
+        {
+          "path": "PersonPhone.PhoneType",
+          "type": "lookup",
+          "lookup": "PHONE_TYPE",
+          "default": "W1",
+          "aliases": [
+            "phonetype",
+            "phtype"
+          ]
+        },
+        {
+          "path": "PersonPhone.PhoneNumber",
+          "type": "text",
+          "required": true,
+          "max": 60,
+          "pii": "phone",
+          "aliases": [
+            "phone",
+            "phonenumber",
+            "telephone",
+            "phoneno",
+            "mobile",
+            "mobilenumber"
+          ]
+        },
+        {
+          "path": "PersonPhone.CountryCodeNumber",
+          "type": "text",
+          "max": 30,
+          "aliases": [
+            "dialcode",
+            "countrycodenumber",
+            "isd",
+            "phonecountrycode"
+          ]
+        },
+        {
+          "path": "PersonPhone.AreaCode",
+          "type": "text",
+          "max": 30,
+          "aliases": [
+            "areacode",
+            "stdcode"
+          ]
+        },
+        {
+          "path": "PersonPhone.DateFrom",
+          "type": "date",
+          "required": true,
+          "derive": "the worker's start date",
+          "derive_fn": "person_start:PersonPhone.PersonNumber",
+          "aliases": [
+            "datefrom",
+            "effdt",
+            "effectivedate",
+            "startdate"
+          ]
+        }
+      ]
+    },
+    "PersonNationalIdentifier": {
+      "file": "Worker.dat",
+      "wave": 3,
+      "verified": false,
+      "label": "national identifier",
+      "parent": {
+        "object": "Worker",
+        "via": "PersonNationalIdentifier.PersonNumber"
+      },
+      "unique": [
+        [
+          "PersonNationalIdentifier.PersonNumber",
+          "PersonNationalIdentifier.NationalIdentifierType"
+        ]
+      ],
+      "attributes": [
+        {
+          "path": "PersonNationalIdentifier.PersonNumber",
+          "type": "key",
+          "required": true,
+          "ref": {
+            "object": "Worker",
+            "attribute": "Worker.PersonNumber"
+          },
+          "aliases": [
+            "emplid",
+            "employeeid",
+            "empid",
+            "personnumber",
+            "employeenumber",
+            "empno",
+            "workernumber",
+            "workerid",
+            "oraclepersonnumber"
+          ]
+        },
+        {
+          "path": "PersonNationalIdentifier.LegislationCode",
+          "type": "lookup",
+          "lookup": "LEGISLATION",
+          "required": true,
+          "aliases": [
+            "legislationcode",
+            "legislation",
+            "nidcountry",
+            "idcountry",
+            "countryofissue"
+          ]
+        },
+        {
+          "path": "PersonNationalIdentifier.NationalIdentifierType",
+          "type": "text",
+          "required": true,
+          "max": 30,
+          "aliases": [
+            "nationalidentifiertype",
+            "nationalidtype",
+            "nidtype",
+            "idtype",
+            "identifiertype"
+          ]
+        },
+        {
+          "path": "PersonNationalIdentifier.NationalIdentifierNumber",
+          "type": "text",
+          "required": true,
+          "max": 30,
+          "pii": "national_id",
+          "aliases": [
+            "nationalidentifiernumber",
+            "nationalidentifier",
+            "nationalid",
+            "nationalidnumber",
+            "nid",
+            "ssn",
+            "idnumber",
+            "pan",
+            "aadhaar"
+          ]
+        },
+        {
+          "path": "PersonNationalIdentifier.IssueDate",
+          "type": "date",
+          "aliases": [
+            "issuedate",
+            "dateofissue"
+          ]
+        },
+        {
+          "path": "PersonNationalIdentifier.ExpirationDate",
+          "type": "date",
+          "aliases": [
+            "expirationdate",
+            "expirydate",
+            "expirydt"
+          ]
+        },
+        {
+          "path": "PersonNationalIdentifier.PlaceOfIssue",
+          "type": "text",
+          "max": 60,
+          "aliases": [
+            "placeofissue",
+            "issueplace"
+          ]
+        },
+        {
+          "path": "PersonNationalIdentifier.PrimaryFlag",
+          "type": "text",
+          "max": 1,
+          "aliases": [
+            "primaryflag",
+            "primary"
+          ]
+        }
+      ]
+    },
+    "Contact": {
+      "file": "Contact.dat",
+      "wave": 4,
+      "verified": false,
+      "parent": {
+        "object": "Worker",
+        "via": "Contact.WorkerPersonNumber"
+      },
+      "unique": [
+        [
+          "Contact.WorkerPersonNumber",
+          "Contact.ContactId"
+        ]
+      ],
+      "attributes": [
+        {
+          "path": "Contact.WorkerPersonNumber",
+          "type": "key",
+          "required": true,
+          "ref": {
+            "object": "Worker",
+            "attribute": "Worker.PersonNumber"
+          },
+          "aliases": [
+            "emplid",
+            "employeeid",
+            "empid",
+            "personnumber",
+            "employeenumber",
+            "empno",
+            "workerid"
+          ]
+        },
+        {
+          "path": "Contact.ContactId",
+          "type": "key",
+          "max": 30,
+          "aliases": [
+            "dependentid",
+            "contactid",
+            "dependentbenef",
+            "depid",
+            "contactnumber",
+            "contactseq"
+          ]
+        },
+        {
+          "path": "Contact.FirstName",
+          "type": "text",
+          "max": 150,
+          "pii": "name",
+          "aliases": [
+            "firstname",
+            "firstnm",
+            "givenname",
+            "contactfirstname"
+          ]
+        },
+        {
+          "path": "Contact.LastName",
+          "type": "text",
+          "required": true,
+          "max": 150,
+          "pii": "name",
+          "aliases": [
+            "lastname",
+            "lastnm",
+            "surname",
+            "contactlastname",
+            "contactname",
+            "name"
+          ]
+        },
+        {
+          "path": "Contact.DateOfBirth",
+          "type": "date",
+          "pii": "dob",
+          "aliases": [
+            "birthdate",
+            "dob",
+            "dateofbirth"
+          ]
+        },
+        {
+          "path": "Contact.Sex",
+          "type": "lookup",
+          "lookup": "SEX",
+          "aliases": [
+            "sex",
+            "gender"
+          ]
+        },
+        {
+          "path": "Contact.ContactType",
+          "type": "lookup",
+          "lookup": "CONTACT_TYPE",
+          "required": true,
+          "aliases": [
+            "relationship",
+            "relation",
+            "contacttype",
+            "reltype",
+            "relationshiptype"
+          ]
+        },
+        {
+          "path": "Contact.EmergencyContactFlag",
+          "type": "lookup",
+          "lookup": "YES_NO",
+          "aliases": [
+            "emergency",
+            "emergencycontact",
+            "emergencyflag",
+            "emergencycontactflag"
+          ]
+        },
+        {
+          "path": "Contact.PhoneNumber",
+          "type": "text",
+          "max": 60,
+          "pii": "phone",
+          "aliases": [
+            "phone",
+            "contactphone",
+            "phonenumber",
+            "mobile"
+          ]
+        },
+        {
+          "path": "Contact.LegislationCode",
+          "type": "lookup",
+          "lookup": "LEGISLATION",
+          "required": true,
+          "derive": "the worker's legislation",
+          "derive_fn": "person_legislation:Contact.WorkerPersonNumber",
+          "aliases": [
+            "legislation",
+            "legislationcode",
+            "country"
+          ]
+        },
+        {
+          "path": "Contact.EffectiveStartDate",
+          "type": "date",
+          "required": true,
+          "derive": "the worker's start date",
+          "derive_fn": "person_start:Contact.WorkerPersonNumber",
+          "aliases": [
+            "effdt",
+            "effectivedate",
+            "startdate",
+            "effectivestartdate"
+          ]
+        }
+      ]
+    },
+    "ExternalBankAccount": {
+      "file": "ExternalBankAccount.dat",
+      "wave": 4,
+      "verified": false,
+      "parent": {
+        "object": "Worker",
+        "via": "ExternalBankAccount.PersonNumber"
+      },
+      "unique": [
+        [
+          "ExternalBankAccount.PersonNumber",
+          "ExternalBankAccount.Sequence"
+        ]
+      ],
+      "attributes": [
+        {
+          "path": "ExternalBankAccount.PersonNumber",
+          "type": "key",
+          "required": true,
+          "ref": {
+            "object": "Worker",
+            "attribute": "Worker.PersonNumber"
+          },
+          "aliases": [
+            "emplid",
+            "employeeid",
+            "empid",
+            "personnumber",
+            "employeenumber",
+            "empno",
+            "workerid",
+            "personnumbergpid",
+            "gpid",
+            "personno"
+          ]
+        },
+        {
+          "path": "ExternalBankAccount.Sequence",
+          "type": "number",
+          "default": "1",
+          "aliases": [
+            "seq",
+            "priority",
+            "sequence",
+            "accountseq"
+          ]
+        },
+        {
+          "path": "ExternalBankAccount.BankName",
+          "type": "text",
+          "required": true,
+          "max": 360,
+          "aliases": [
+            "bank",
+            "bankname"
+          ],
+          "ref": {
+            "object": "Bank",
+            "attribute": "Bank.BankName"
+          }
+        },
+        {
+          "path": "ExternalBankAccount.BankBranchName",
+          "type": "text",
+          "max": 360,
+          "aliases": [
+            "branch",
+            "branchname",
+            "bankbranch",
+            "bankbranchname"
+          ]
+        },
+        {
+          "path": "ExternalBankAccount.BankBranchNumber",
+          "type": "text",
+          "max": 30,
+          "pii": "bank_account",
+          "aliases": [
+            "branchnumber",
+            "sortcode",
+            "routing",
+            "routingnumber",
+            "ifsc",
+            "transitnumber",
+            "bankbranchnumber"
+          ]
+        },
+        {
+          "path": "ExternalBankAccount.CountryCode",
+          "type": "lookup",
+          "lookup": "COUNTRY",
+          "required": true,
+          "aliases": [
+            "bankcountry",
+            "country",
+            "countrycode",
+            "2lettercountrycode",
+            "bankcountrycode"
+          ]
+        },
+        {
+          "path": "ExternalBankAccount.AccountNumber",
+          "type": "text",
+          "required": true,
+          "max": 100,
+          "pii": "bank_account",
+          "aliases": [
+            "accountnumber",
+            "acctno",
+            "accountno",
+            "bankaccount",
+            "bankaccountnumber",
+            "bankaccountno"
+          ]
+        },
+        {
+          "path": "ExternalBankAccount.Iban",
+          "type": "text",
+          "max": 50,
+          "pii": "bank_account",
+          "aliases": [
+            "iban"
+          ]
+        },
+        {
+          "path": "ExternalBankAccount.AccountType",
+          "type": "text",
+          "aliases": [
+            "accounttype",
+            "accttype"
+          ]
+        },
+        {
+          "path": "ExternalBankAccount.CurrencyCode",
+          "type": "lookup",
+          "lookup": "CURRENCY",
+          "aliases": [
+            "currency",
+            "currencycode"
+          ]
+        },
+        {
+          "path": "ExternalBankAccount.AccountName",
+          "type": "text",
+          "max": 240,
+          "pii": "name",
+          "aliases": [
+            "holder",
+            "accountholder",
+            "holdername",
+            "accountname"
+          ]
+        }
+      ]
+    },
+    "ElementEntry": {
+      "file": "ElementEntry.dat",
+      "wave": 5,
+      "verified": false,
+      "parent": {
+        "object": "Worker",
+        "via": "ElementEntry.AssignmentNumber",
+        "parent_date": "Worker.StartDate",
+        "child_date": "ElementEntry.EffectiveStartDate"
+      },
+      "unique": [
+        [
+          "ElementEntry.AssignmentNumber",
+          "ElementEntry.ElementName",
+          "ElementEntry.EffectiveStartDate"
+        ]
+      ],
+      "attributes": [
+        {
+          "path": "ElementEntry.AssignmentNumber",
+          "type": "key",
+          "required": true,
+          "ref": {
+            "object": "Worker",
+            "attribute": "Worker.PersonNumber"
+          },
+          "aliases": [
+            "emplid",
+            "employeeid",
+            "empid",
+            "personnumber",
+            "employeenumber",
+            "empno",
+            "workerid",
+            "assignmentnumber"
+          ]
+        },
+        {
+          "path": "ElementEntry.ElementName",
+          "type": "text",
+          "required": true,
+          "max": 80,
+          "aliases": [
+            "element",
+            "elementname",
+            "earncode",
+            "erncd",
+            "dedcd",
+            "payitem",
+            "elementcode",
+            "paycode",
+            "paycomponent"
+          ]
+        },
+        {
+          "path": "ElementEntry.LegislativeDataGroupName",
+          "type": "text",
+          "required": true,
+          "aliases": [
+            "ldg",
+            "legislativedatagroup",
+            "legislativedatagroupname"
+          ]
+        },
+        {
+          "path": "ElementEntry.EffectiveStartDate",
+          "type": "date",
+          "required": true,
+          "aliases": [
+            "effdt",
+            "effectivedate",
+            "startdate",
+            "effectivestartdate",
+            "datefrom"
+          ]
+        },
+        {
+          "path": "ElementEntry.EffectiveEndDate",
+          "type": "date",
+          "aliases": [
+            "enddate",
+            "dateto",
+            "effectiveenddate"
+          ]
+        },
+        {
+          "path": "ElementEntry.InputValueName",
+          "type": "text",
+          "required": true,
+          "default": "Amount",
+          "aliases": [
+            "inputvalue",
+            "inputvaluename",
+            "inputname"
+          ]
+        },
+        {
+          "path": "ElementEntry.ScreenEntryValue",
+          "type": "number",
+          "required": true,
+          "pii": "salary",
+          "aliases": [
+            "amount",
+            "value",
+            "amt",
+            "entryvalue",
+            "screenentryvalue",
+            "payamount"
+          ]
+        },
+        {
+          "path": "ElementEntry.EntryType",
+          "type": "text",
+          "default": "E",
+          "aliases": [
+            "entrytype"
+          ]
+        }
+      ]
+    },
+    "PersonAbsenceEntry": {
+      "file": "PersonAbsenceEntry.dat",
+      "wave": 5,
+      "verified": false,
+      "parent": {
+        "object": "Worker",
+        "via": "PersonAbsenceEntry.PersonNumber",
+        "parent_date": "Worker.StartDate",
+        "child_date": "PersonAbsenceEntry.StartDate"
+      },
+      "unique": [
+        [
+          "PersonAbsenceEntry.PersonNumber",
+          "PersonAbsenceEntry.AbsenceType",
+          "PersonAbsenceEntry.StartDate"
+        ]
+      ],
+      "attributes": [
+        {
+          "path": "PersonAbsenceEntry.PersonNumber",
+          "type": "key",
+          "required": true,
+          "ref": {
+            "object": "Worker",
+            "attribute": "Worker.PersonNumber"
+          },
+          "aliases": [
+            "emplid",
+            "employeeid",
+            "empid",
+            "personnumber",
+            "employeenumber",
+            "empno",
+            "workerid"
+          ]
+        },
+        {
+          "path": "PersonAbsenceEntry.Employer",
+          "type": "text",
+          "required": true,
+          "max": 240,
+          "aliases": [
+            "legalemployer",
+            "employer",
+            "company",
+            "legalentity"
+          ]
+        },
+        {
+          "path": "PersonAbsenceEntry.AbsenceType",
+          "type": "text",
+          "required": true,
+          "max": 240,
+          "aliases": [
+            "absencetype",
+            "leavetype",
+            "abstype",
+            "absencecode",
+            "leavecode",
+            "absencename"
+          ]
+        },
+        {
+          "path": "PersonAbsenceEntry.StartDate",
+          "type": "date",
+          "required": true,
+          "aliases": [
+            "startdate",
+            "begindt",
+            "absencestart",
+            "fromdate",
+            "leavestart",
+            "beginleave"
+          ]
+        },
+        {
+          "path": "PersonAbsenceEntry.EndDate",
+          "type": "date",
+          "required": true,
+          "aliases": [
+            "enddate",
+            "enddt",
+            "returndt",
+            "absenceend",
+            "todate",
+            "leaveend",
+            "endleave"
+          ]
+        },
+        {
+          "path": "PersonAbsenceEntry.AbsenceStatus",
+          "type": "text",
+          "default": "SUBMITTED",
+          "aliases": [
+            "absencestatus"
+          ]
+        },
+        {
+          "path": "PersonAbsenceEntry.ApprovalStatus",
+          "type": "text",
+          "default": "APPROVED",
+          "aliases": [
+            "approvalstatus",
+            "approved"
+          ]
+        },
+        {
+          "path": "PersonAbsenceEntry.Comments",
+          "type": "text",
+          "max": 2000,
+          "aliases": [
+            "comments",
+            "comment",
+            "remarks",
+            "notes"
+          ]
+        },
+        {
+          "path": "PersonAbsenceEntry.AbsenceReason",
+          "type": "text",
+          "aliases": [
+            "absencereason",
+            "leavereason",
+            "reason"
+          ]
+        },
+        {
+          "path": "PersonAbsenceEntry.StartDateDuration",
+          "type": "number",
+          "aliases": [
+            "startdateduration",
+            "startduration",
+            "firstdayduration"
+          ]
+        },
+        {
+          "path": "PersonAbsenceEntry.EndDateDuration",
+          "type": "number",
+          "aliases": [
+            "enddateduration",
+            "endduration",
+            "lastdayduration"
+          ]
+        },
+        {
+          "path": "PersonAbsenceEntry.StartTime",
+          "type": "text",
+          "aliases": [
+            "starttime",
+            "fromtime"
+          ]
+        },
+        {
+          "path": "PersonAbsenceEntry.EndTime",
+          "type": "text",
+          "aliases": [
+            "endtime",
+            "totime"
+          ]
+        }
+      ]
+    },
+    "PersonAccrualDetail": {
+      "file": "PersonAccrualDetail.dat",
+      "wave": 5,
+      "verified": false,
+      "parent": {
+        "object": "Worker",
+        "via": "PersonAccrualDetail.PersonNumber"
+      },
+      "unique": [
+        [
+          "PersonAccrualDetail.PersonNumber",
+          "PersonAccrualDetail.PlanName",
+          "PersonAccrualDetail.ProcDate",
+          "PersonAccrualDetail.AccrualType"
+        ]
+      ],
+      "attributes": [
+        {
+          "path": "PersonAccrualDetail.PersonNumber",
+          "type": "key",
+          "required": true,
+          "ref": {
+            "object": "Worker",
+            "attribute": "Worker.PersonNumber"
+          },
+          "aliases": [
+            "emplid",
+            "employeeid",
+            "empid",
+            "personnumber",
+            "employeenumber",
+            "empno",
+            "workerid"
+          ]
+        },
+        {
+          "path": "PersonAccrualDetail.WorkTermsNumber",
+          "type": "text",
+          "aliases": [
+            "worktermsnumber",
+            "worktermsno",
+            "employmenttermsnumber"
+          ]
+        },
+        {
+          "path": "PersonAccrualDetail.AccrualType",
+          "type": "text",
+          "required": true,
+          "aliases": [
+            "accrualtype",
+            "balancetype",
+            "adjustmenttype"
+          ]
+        },
+        {
+          "path": "PersonAccrualDetail.PlanName",
+          "type": "text",
+          "required": true,
+          "aliases": [
+            "planname",
+            "accrualplan",
+            "absenceplan",
+            "plan",
+            "leaveplan"
+          ]
+        },
+        {
+          "path": "PersonAccrualDetail.ProcDate",
+          "type": "date",
+          "required": true,
+          "aliases": [
+            "procdate",
+            "processdate",
+            "proceduredate",
+            "balancedate",
+            "asofdate",
+            "effdt",
+            "effectivedate"
+          ]
+        },
+        {
+          "path": "PersonAccrualDetail.AdjustmentReason",
+          "type": "text",
+          "aliases": [
+            "adjustmentreason",
+            "reason"
+          ]
+        },
+        {
+          "path": "PersonAccrualDetail.Value",
+          "type": "number",
+          "required": true,
+          "aliases": [
+            "value",
+            "balance",
+            "accrualvalue",
+            "units",
+            "openingbalance",
+            "hours",
+            "days"
+          ]
+        }
+      ]
+    },
+    "Bank": {
+      "file": "Bank.dat",
+      "wave": 1,
+      "verified": false,
+      "unique": [
+        [
+          "Bank.BankName",
+          "Bank.CountryCode"
+        ]
+      ],
+      "attributes": [
+        {
+          "path": "Bank.BankName",
+          "type": "text",
+          "required": true,
+          "max": 360,
+          "aliases": [
+            "bank",
+            "bankname",
+            "nameofbank"
+          ]
+        },
+        {
+          "path": "Bank.CountryCode",
+          "type": "lookup",
+          "lookup": "COUNTRY",
+          "required": true,
+          "aliases": [
+            "country",
+            "countrycode",
+            "bankcountry",
+            "bankcountrycode",
+            "2lettercountrycode",
+            "isocountrycode",
+            "countryiso"
+          ]
+        },
+        {
+          "path": "Bank.BankNumber",
+          "type": "text",
+          "max": 30,
+          "aliases": [
+            "banknumber",
+            "bankcode",
+            "bankid",
+            "bankno"
+          ]
+        }
+      ],
+      "user_key": [
+        "Bank.BankName",
+        "Bank.CountryCode"
+      ]
+    },
+    "BankBranch": {
+      "file": "BankBranch.dat",
+      "wave": 2,
+      "verified": false,
+      "parent": {
+        "object": "Bank",
+        "via": "BankBranch.BankName"
+      },
+      "unique": [
+        [
+          "BankBranch.BankName",
+          "BankBranch.CountryCode",
+          "BankBranch.BankBranchName"
+        ]
+      ],
+      "attributes": [
+        {
+          "path": "BankBranch.BankName",
+          "type": "key",
+          "required": true,
+          "max": 360,
+          "ref": {
+            "object": "Bank",
+            "attribute": "Bank.BankName"
+          },
+          "aliases": [
+            "bank",
+            "bankname",
+            "nameofbank"
+          ]
+        },
+        {
+          "path": "BankBranch.CountryCode",
+          "type": "lookup",
+          "lookup": "COUNTRY",
+          "required": true,
+          "aliases": [
+            "country",
+            "countrycode",
+            "bankcountry",
+            "bankcountrycode",
+            "2lettercountrycode",
+            "isocountrycode",
+            "countryiso"
+          ]
+        },
+        {
+          "path": "BankBranch.BankBranchName",
+          "type": "text",
+          "required": true,
+          "max": 360,
+          "aliases": [
+            "branch",
+            "branchname",
+            "bankbranch",
+            "bankbranchname"
+          ]
+        },
+        {
+          "path": "BankBranch.BankNumber",
+          "type": "text",
+          "max": 30,
+          "aliases": [
+            "banknumber",
+            "bankcode"
+          ]
+        },
+        {
+          "path": "BankBranch.BankBranchNumber",
+          "type": "text",
+          "max": 30,
+          "aliases": [
+            "branchnumber",
+            "bankbranchnumber",
+            "branchcode",
+            "sortcode",
+            "ifsc",
+            "ifsccode",
+            "routingnumber",
+            "transitnumber"
+          ]
+        },
+        {
+          "path": "BankBranch.EftSwiftCode",
+          "type": "text",
+          "max": 30,
+          "aliases": [
+            "swift",
+            "swiftcode",
+            "bic",
+            "biccode",
+            "swiftbic",
+            "swiftorbiccode",
+            "swiftbiccode",
+            "eftswiftcode"
+          ]
+        },
+        {
+          "path": "BankBranch.BankBranchType",
+          "type": "text",
+          "max": 30,
+          "aliases": [
+            "branchtype",
+            "bankbranchtype"
+          ]
+        }
+      ],
+      "user_key": [
+        "BankBranch.BankName",
+        "BankBranch.CountryCode",
+        "BankBranch.BankBranchName"
+      ]
+    }
+  }
+}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataWiz copilot</title>
+<meta name="claude:search" content="Prototype 2 of an HR data migration agent: a chat-first copilot where the agent explains discovery, pre-verification findings, mapping, HDL files, upload progress and results for Oracle HCM as live cards in the conversation, with a side rail of run state and approvals.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+body{display:flex;flex-direction:column}
+.wrap{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:0}
+.chat{display:flex;flex-direction:column;min-height:0}
+.log{flex:1;overflow:auto;padding:20px max(3vw,16px)}
+.msg{display:flex;gap:10px;margin:0 auto 16px;max-width:900px}
+.msg .av{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:13px}
+.msg.agent .av{background:var(--brand);color:#fff}
+.msg.user{flex-direction:row-reverse}
+.msg.user .av{background:var(--zone);color:var(--ink)}
+.msg .bd{min-width:0;flex:1}
+.msg.user .bd{display:flex;justify-content:flex-end}
+.msg.user .tx{background:var(--brand);color:#fff;border-radius:12px 12px 2px 12px;padding:8px 13px;max-width:70%}
+.msg.agent .tx{padding-top:4px}
+.msg .card{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}
+.compose{border-top:1px solid var(--line);padding:10px max(3vw,16px) 14px;background:var(--bg)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 auto 8px;max-width:900px}
+.chips button{border:1px solid var(--brand2);color:var(--brand2);background:none;border-radius:99px;padding:6px 13px;cursor:pointer;font-weight:500}
+.chips button.gate{background:var(--ok);border-color:var(--ok);color:#fff}
+form{display:flex;gap:8px;max-width:900px;margin:0 auto}
+form input{flex:1;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:16px;background:var(--card)}
+.rail{border-left:1px solid var(--line);background:var(--zone);padding:18px;overflow:auto}
+.rail h3{margin:16px 0 8px}
+.vst{list-style:none;padding:0;margin:0}
+.vst li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--mut)}
+.vst li i{width:10px;height:10px;border-radius:50%;border:2px solid var(--line);flex:none}
+.vst li.done{color:var(--ink)}.vst li.done i{background:var(--ok);border-color:var(--ok)}
+.vst li.cur{color:var(--ink);font-weight:600}.vst li.cur i{background:var(--brand);border-color:var(--brand)}
+.gl div{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.rail{display:none}}
+</style></head><body>
+<div id="top"></div>
+<div class="wrap"><section class="chat"><div class="log" id="log" aria-live="polite"></div>
+<div class="compose"><div class="chips" id="chips"></div><form id="f"><input id="q" placeholder="Ask DataWiz, e.g. why is LegalEmployerName only 62%?" autocomplete="off" aria-label="Message"><button class="btn pri">Send</button></form></div></section>
+<aside class="rail" id="rail"></aside></div>
+<script src="shared/dw.js"></script>
+<script>
+{
+const D = DW, S = D.state;
+S.gates.scope = { by: 'R. Iyer (consultant)', at: '09:42' };
+let phase = 'verify', stage = 3;
+const msgs = [
+  { u: 1, t: 'Migrate the Brightline legacy HR folder to the test pod.' },
+  { t: `I read <b>7 files</b> in <code>${D.esc(S.tenant.folder)}</code> (CSV, Excel, JSON, XML and one fixed-width file) and found how they connect.`, b: () => D.filesTable() },
+  { t: 'The files link on employee, job, department and location keys. Two links are below 100%; I raise those as checks.', b: () => D.relsTable() },
+  { t: 'From the contents, you want these <b>7 Oracle business objects</b>. You approved this scope at 09:42.', b: () => D.scopeList() },
+  { t: 'Pre-verification is done. <b>8 errors</b> would make Oracle reject records; the rest are warnings. For each I give a recommended fix. I can apply the automatic ones now, or you can fix any yourself.', b: () => D.issuesBlock() }
+];
+const chips = {
+  verify: [['Apply all automatic fixes', 'autofix'], ['Show only errors', 'errors'], ['Approve fixes and continue', 'gate-fixes', 1]],
+  map: [['Why is LegalEmployerName 62%?', 'why'], ['Approve mapping', 'gate-mapping', 1]],
+  hdl: [['Show Salary.dat', 'sal'], ['Submit to Oracle', 'gate-submit', 1]],
+  upload: [['How much is left?', 'left']],
+  done: [['Show Worker errors', 'werr'], ['Re-submit failed rows', 'resub'], ['Download run report', 'rep']]
+};
+const say = (t, b) => { msgs.push({ t, b }); render(true); };
+const me = t => msgs.push({ u: 1, t: D.esc(t) });
+function act(k, typed) {
+  const label = Object.values(chips).flat().find(c => c[1] === k)?.[0];
+  if (label && !typed) me(label);
+  if (k === 'autofix') { D.issues.filter(i => i.auto && i.status === 'open').forEach(i => i.status = 'auto'); const c = D.counts(); say(`Done. Applied ${D.issues.filter(i => i.status === 'auto').length} fixes. <b>${c.err} errors</b> still need your decision: duplicates, missing job codes, last names, payment splits and the department loop. Use <b>Fix manually</b> on each card above, or approve to exclude those rows.`); }
+  else if (k === 'errors') say('These are the open errors:', () => D.issues.filter(i => i.sev === 'err' && i.status === 'open').map(D.issueCard).join('') || '<p class="mut">No open errors.</p>');
+  else if (k === 'gate-fixes') { render(); D.approve('fixes', () => { phase = 'map'; stage = 4; say('Fixes approved. Here is the field mapping. I mapped 52 fields; 3 are below 75% because they are constants I had to assume. Edit any row, then approve.', () => `${D.mapObjTabs(S.mapObj)}<div style="margin-top:8px">${D.mappingTable(S.mapObj)}</div>`); }); return; }
+  else if (k === 'why') say('The legacy files have no legal-employer column. All 1,248 workers sit in US locations, and the only US legal employer in the pod is <b>Brightline US LLC</b>, so I set it as a constant. Confirm it, or map it per location if some workers belong to another employer.');
+  else if (k === 'gate-mapping') { render(); D.approve('mapping', () => { phase = 'hdl'; stage = 5; S.transformed = true; say('Mapping approved. I generated the HDL files and checked their structure, keys and encoding: no problems.', () => `${D.hdlFiles()}<h3 style="margin:12px 0 6px">Worker.dat preview</h3><pre class="hdl">${D.esc(D.hdl('Worker'))}</pre>`); }); return; }
+  else if (k === 'sal') say('Salary.dat:', () => `<pre class="hdl">${D.esc(D.hdl('Salary'))}</pre>`);
+  else if (k === 'gate-submit') { render(); D.approve('submit', () => { phase = 'upload'; stage = 6; D.startUpload(); say('Submitted. I am uploading the zip through REST and polling Oracle every 5 seconds. Objects load in dependency order.', () => D.progressBlock()); }); return; }
+  else if (k === 'left') { const u = S.upload; say(u.finished ? 'Nothing is left.' : u.objs.filter(o => o.done < o.total).map(o => `${o.name}: <b>${D.fmt(o.total - o.done)}</b> left`).join('<br>')); }
+  else if (k === 'werr') { D.openRecords('Worker', 'err'); return render(); }
+  else if (k === 'resub') say('I built a new data set with only the 21 failed rows after your edits. It needs your approval like the first one.');
+  else if (k === 'rep') say('The run report (scope, every approval, fixes, mapping, counts and errors) is ready as PDF and Excel.');
+  render(true);
+}
+let doneShown = false;
+D.on(() => { if (S.upload?.finished && !doneShown) { doneShown = true; phase = 'done'; stage = 7; msgs.push({ t: 'The load has finished. <b>21 of 6,489</b> records failed. Click any count to open the records; failed ones show Oracle\'s message and my suggested fix.', b: () => D.resultsBlock() }); render(true); } });
+function render(scroll) {
+  document.getElementById('top').innerHTML = D.topbar('Prototype 2 · Conversational copilot');
+  const log = document.getElementById('log'), keep = log.scrollTop;
+  log.innerHTML = msgs.map(m => m.u ? `<div class="msg user"><div class="av">RI</div><div class="bd"><div class="tx">${m.t}</div></div></div>` :
+    `<div class="msg agent"><div class="av">DW</div><div class="bd"><div class="tx">${m.t}</div>${m.b ? `<div class="card">${m.b()}</div>` : ''}</div></div>`).join('');
+  log.scrollTop = scroll ? log.scrollHeight : keep;
+  document.getElementById('chips').innerHTML = (chips[phase] || []).map(([l, k, g]) => `<button class="${g ? 'gate' : ''}" data-chip="${k}">${l}</button>`).join('');
+  const c = D.counts();
+  document.getElementById('rail').innerHTML = `<h3 style="margin-top:0">Run BRL-2026-12-01</h3><ul class="vst">${D.stages.map((s, i) => `<li class="${i < stage ? 'done' : i === stage ? 'cur' : ''}"><i></i>${s}</li>`).join('')}</ul>
+    <h3>Approvals</h3><div class="gl">${Object.entries(S.gates).map(([g, v]) => `<div><span>${{ scope: 'Scope', fixes: 'Fixes', mapping: 'Mapping', submit: 'Submit' }[g]}</span>${v ? `<span class="chip ok">${v.at}</span>` : '<span class="chip mut">Waiting</span>'}</div>`).join('')}</div>
+    <h3>Checks</h3><div class="row"><span class="chip err">${c.err} errors</span><span class="chip warn">${c.warn} warnings</span><span class="chip ok">${c.done} resolved</span></div>
+    ${S.upload ? `<h3>Upload</h3><div class="bar"><i style="width:${S.upload.pct}%"></i></div><p class="small">${S.upload.pct}% · ${D.fmt(S.upload.objs.reduce((a, o) => a + o.total - o.done, 0))} records left</p>` : ''}
+    <h3>Memory</h3><p class="small mut">Earlier decisions for this customer are recalled from its own pgvector store: 31 mapping rules, 4 value maps.</p>`;
+}
+document.addEventListener('click', e => { const c = e.target.closest('[data-chip]'); if (c) act(c.dataset.chip); });
+document.getElementById('f').onsubmit = e => {
+  e.preventDefault(); const q = document.getElementById('q').value.trim(); if (!q) return;
+  document.getElementById('q').value = ''; me(q);
+  const l = q.toLowerCase();
+  if (/legal|62/.test(l)) return act('why', 1);
+  if (/left|remain|progress/.test(l) && S.upload) return act('left', 1);
+  if (/error/.test(l)) return act('errors', 1);
+  say('In the real agent this goes to Claude with this run\'s context. In the prototype, use the suggestions above the box.');
+};
+D.on(() => render()); render(true);
+}
+</script></body></html>

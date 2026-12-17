@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataWiz command center</title>
+<meta name="claude:search" content="Prototype 3 of an HR data migration agent: a command-center dashboard where each Oracle HCM business object is a row moving through discovery, verification, fixes, mapping, HDL transform, upload and results, with an inspector panel, approval bar and activity log.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+.page{padding:18px max(2vw,16px) 40px}
+.hd{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
+.hd .sp{flex:1}
+.gatebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--zone);border-radius:10px;padding:12px 14px;margin:14px 0}
+.gatebar b{font-family:"Space Grotesk",sans-serif}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;align-items:start}
+.mx{width:100%;border-collapse:separate;border-spacing:0}
+.mx th{background:var(--zone);position:sticky;top:0}
+.mx td{padding:10px 8px;vertical-align:middle}
+.mx tr.sel td{background:var(--infobg)}
+.mx tbody tr{cursor:pointer}
+.mx tbody tr:hover td{background:color-mix(in srgb,var(--zone) 60%,transparent)}
+.mx .bar{min-width:70px}
+.insp{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:16px}
+.insp h2{margin-bottom:4px}
+.log{margin-top:16px;padding:14px}
+.log li{font-size:13.5px;padding:4px 0;border-bottom:1px solid var(--line);list-style:none;display:flex;gap:10px}
+.log ul{margin:0;padding:0}
+.log time{color:var(--mut);font-variant-numeric:tabular-nums;flex:none;width:44px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}.insp{position:static;max-height:none}}
+</style></head><body>
+<div id="top"></div>
+<main class="page" id="pg"></main>
+<script src="shared/dw.js"></script>
+<script>
+{
+const D = DW, S = D.state;
+S.gates.scope = { by: 'R. Iyer (consultant)', at: '09:42' };
+let sel = 'Worker', tab = 'Issues';
+const log = [['09:38', 'Read 7 files from the customer folder (6,500 rows)'], ['09:40', 'Found 8 relationships; 2 below 100% match'], ['09:42', 'R. Iyer approved scope: 7 business objects'], ['09:44', 'Pre-verification: 13 findings (8 errors)']];
+const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const add = t => log.push([now(), t]);
+function nextGate() {
+  const c = D.counts();
+  if (!S.gates.fixes) return { t: c.err ? `${c.err} errors need a decision before mapping` : 'All errors resolved. Approve the fixes to continue.', b: `<button class="btn" data-act="auto-all">Apply all automatic fixes</button><button class="btn gate" id="g" data-g="fixes">Approve fixes</button>` };
+  if (!S.gates.mapping) return { t: 'Mapping ready: 3 low-confidence rows to review', b: '<button class="btn gate" id="g" data-g="mapping">Approve mapping</button>' };
+  if (!S.transformed) return { t: 'Generate the HDL files from the approved mapping', b: '<button class="btn pri" id="gen">Generate HDL</button>' };
+  if (!S.upload) return { t: 'HDL zip ready (1.4 MB, 7 files)', b: '<button class="btn gate" id="g" data-g="submit">Approve & submit to Oracle</button>' };
+  if (!S.upload.finished) return { t: `Loading into Oracle · ${S.upload.pct}%`, b: `<div class="bar" style="width:220px"><i style="width:${S.upload.pct}%"></i></div>` };
+  return { t: 'Load complete: 21 records need attention', b: '<button class="btn" data-act="toast" data-msg="Run report exported">Export run report</button>' };
+}
+function cells(o) {
+  const iss = D.issues.filter(i => i.obj === o.name), c = D.counts(iss), u = S.upload?.objs.find(x => x.name === o.name);
+  const low = D.maps[o.name].filter(m => m.conf < 75).length;
+  return [
+    '<span class="chip ok">✓</span>',
+    iss.length ? `${c.err ? `<span class="chip err">${c.err}</span> ` : ''}${c.warn ? `<span class="chip warn">${c.warn}</span>` : ''}${!c.err && !c.warn ? '<span class="chip ok">✓</span>' : ''}` : '<span class="chip ok">clean</span>',
+    S.gates.fixes ? '<span class="chip ok">approved</span>' : c.err ? `<span class="chip err">${c.err} open</span>` : '<span class="chip ok">ready</span>',
+    S.gates.mapping ? '<span class="chip ok">approved</span>' : `${D.confBar(Math.round(D.maps[o.name].reduce((a, m) => a + m.conf, 0) / D.maps[o.name].length))}${low ? ` <span class="chip warn">${low}</span>` : ''}`,
+    S.transformed ? `<code>${D.esc(o.file)}</code>` : '<span class="mut">—</span>',
+    u ? `<div class="bar ${u.phase === 'Completed' ? 'ok' : ''}"><i style="width:${Math.round(100 * u.done / u.total)}%"></i></div><span class="small mut">${D.fmt(u.total - u.done)} left</span>` : '<span class="mut">—</span>',
+    u?.phase === 'Completed' ? `<button class="lnk s" data-act="rec" data-obj="${o.name}" data-k="ok">${D.fmt(u.total - u.failed)}</button> / ${u.failed ? `<button class="lnk e" data-act="rec" data-obj="${o.name}" data-k="err">${u.failed}</button>` : '<span class="mut">0</span>'}` : '<span class="mut">—</span>'
+  ];
+}
+function inspector() {
+  const o = D.objects.find(x => x.name === sel), f = D.files.find(x => x.obj.includes(sel));
+  const tabs = ['Issues', 'Mapping', 'HDL', 'Records'];
+  const body = {
+    Issues: () => D.issuesBlock(sel),
+    Mapping: () => D.mappingTable(sel),
+    HDL: () => S.transformed ? `<pre class="hdl">${D.esc(D.hdl(sel))}</pre>` : '<p class="mut">Generated after mapping is approved.</p>',
+    Records: () => S.upload?.finished ? D.resultsBlock() : '<p class="mut">Available after the load finishes.</p>'
+  }[tab]();
+  return `<h2>${D.esc(sel)}</h2><p class="small mut">${D.esc(f.name)} → ${D.esc(o.file)} · ${D.fmt(o.total)} records · wave ${o.level}</p>
+    <div class="tabs">${tabs.map(t => `<button class="${t === tab ? 'on' : ''}" data-tab="${t}">${t}</button>`).join('')}</div><div style="margin-top:12px">${body}</div>`;
+}
+function render() {
+  document.getElementById('top').innerHTML = D.topbar('Prototype 3 · Command center');
+  const c = D.counts(), g = nextGate(), u = S.upload;
+  const tot = D.objects.reduce((a, o) => a + o.total, 0);
+  document.getElementById('pg').innerHTML = `
+  <div class="hd"><div><h1>Brightline · run BRL-2026-12-01</h1><p class="mut small" style="margin:4px 0 0">Target ${D.esc(S.tenant.pod)} · started 09:38 by R. Iyer</p></div><span class="sp"></span>${D.stageBar(u?.finished ? 7 : u ? 6 : S.transformed ? 5 : S.gates.mapping ? 5 : S.gates.fixes ? 4 : 3)}</div>
+  <div class="kv"><div><b>7</b><span>files · 6,500 rows</span></div><div><b>7</b><span>business objects</span></div><div><b style="color:var(--err)">${c.err}</b><span>errors open</span></div><div><b>${c.warn}</b><span>warnings open</span></div><div><b>${u ? u.pct + '%' : '—'}</b><span>loaded into Oracle</span></div><div><b>${u ? D.fmt(u.objs.reduce((a, o) => a + o.total - o.done, 0)) : D.fmt(tot)}</b><span>records left</span></div></div>
+  <div class="gatebar"><span class="chip info">Next</span><b>${g.t}</b><span style="flex:1"></span>${g.b}</div>
+  <div class="grid"><div class="panel scroll"><table class="mx"><thead><tr><th>Business object</th><th class="n">Records</th><th>Discover</th><th>Verify</th><th>Fix</th><th>Map</th><th>HDL</th><th>Upload</th><th>Success / errors</th></tr></thead><tbody>
+    ${D.objects.map(o => `<tr class="${o.name === sel ? 'sel' : ''}" data-sel="${o.name}" tabindex="0"><td><b>${o.name}</b><div class="small mut">wave ${o.level}</div></td><td class="n">${D.fmt(o.total)}</td>${cells(o).map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}
+  </tbody></table></div><aside class="panel insp">${inspector()}</aside></div>
+  <section class="panel log"><h3 style="margin-bottom:8px">Activity and audit</h3><ul>${log.slice().reverse().map(([t, m]) => `<li><time>${t}</time><span>${D.esc(m)}</span></li>`).join('')}</ul></section>`;
+  const gb = document.getElementById('g');
+  if (gb) gb.onclick = () => D.approve(gb.dataset.g, () => { add(`R. Iyer approved ${gb.dataset.g}`); if (gb.dataset.g === 'submit') { add('Uploaded zip via REST, data set 300000214587291 submitted'); D.startUpload(); } render(); });
+  const gen = document.getElementById('gen');
+  if (gen) gen.onclick = () => { S.transformed = true; add('Generated 7 HDL files, structure checks passed'); D.toast('HDL files generated'); render(); };
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('button,input,a')) { const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; render(); } return; }
+  const r = e.target.closest('[data-sel]'); if (r) { sel = r.dataset.sel; render(); }
+});
+let fin = false;
+D.on(() => { if (S.upload?.finished && !fin) { fin = true; add('Load finished: 6,468 loaded, 21 failed'); tab = 'Records'; } render(); });
+render();
+}
+</script></body></html>
